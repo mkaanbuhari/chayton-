@@ -313,3 +313,16 @@
 
 
 .ai-disclaimer{margin-top:6px;text-align:center;color:#9299a6;font-size:11px;line-height:1.45;}
+
+
+.welcome-start{width:min(100%,720px);margin:clamp(28px,8vh,92px) auto 30px;padding:0 20px;text-align:center}
+.welcome-start h1{margin:0;color:#172338;font-size:clamp(23px,3vw,30px);font-weight:650;letter-spacing:-.035em}
+.welcome-start>p{margin:10px 0 24px;color:#7a8495;font-size:14px;line-height:1.6}
+.welcome-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;text-align:left}
+.welcome-actions button{min-height:72px;display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid #e6eaf1;border-radius:14px;background:#fff;color:#4772bd;cursor:pointer;transition:border-color .16s,background .16s,transform .16s}
+.welcome-actions button:hover{border-color:#b9ccef;background:#f8fbff;transform:translateY(-1px)}
+.welcome-actions button>span{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.welcome-actions button strong{color:#26354c;font-size:13px;font-weight:650}
+.welcome-actions button small{color:#8791a1;font-size:11px;line-height:1.4}
+.welcome-actions button>svg:last-child{color:#a0a9b7}
+@media(max-width:620px){.welcome-start{margin:28px auto 22px;padding:0 14px}.welcome-actions{grid-template-columns:1fr;gap:8px}.welcome-actions button{min-height:64px}}
