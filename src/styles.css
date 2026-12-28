@@ -112,3 +112,12 @@
 .message-actions .menu-anchor{margin-left:0}
 @media(max-width:760px){.project-menu-trigger{opacity:1}.chat-dropdown{right:0;top:calc(100% + 4px)}.message-dropdown{right:0;left:auto}}
 
+
+/* UX fix: keep the message composer anchored and make project menus discoverable */
+.chat-panel{min-height:0;overflow:hidden}
+.conversation{min-height:0;flex:1 1 auto;overscroll-behavior:contain}
+.composer-wrap{position:sticky;bottom:0;z-index:8;flex:0 0 auto;background:#fff;padding-top:12px;padding-bottom:max(15px,env(safe-area-inset-bottom))}
+.project-menu-trigger{opacity:1!important;color:#526b91;background:#edf3fc}
+.project-menu-trigger:hover,.project-menu-trigger[aria-expanded="true"]{background:#dceaff;color:#075bdc}
+.project-item{min-width:0}
+.project-dropdown{min-width:205px}
