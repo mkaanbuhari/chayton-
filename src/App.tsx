@@ -27,6 +27,7 @@ function App() {
   const [activeProject, setActiveProject] = useState("SaaS Yönetim Paneli");
   const [projectInput, setProjectInput] = useState("");
   const [showProjectInput, setShowProjectInput] = useState(false);
+  const [openProjectMenu, setOpenProjectMenu] = useState<string | null>(null);
   const [libraryOpen, setLibraryOpen] = useState(true);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(true);
@@ -48,6 +49,26 @@ function App() {
     setMessages((old) => [...old, { id: Date.now(), role: "user", text: value, time: now }]);
     setDraft("");
     addNotice("Mesaj yerel demo sohbetine eklendi. PIA servisi bağlı değil.");
+  };
+  const renameProject = (oldName: string) => {
+    const nextName = window.prompt("Yeni proje adı", oldName)?.trim();
+    if (!nextName || nextName === oldName) return;
+    if (projects.some((item) => item.toLocaleLowerCase("tr-TR") === nextName.toLocaleLowerCase("tr-TR"))) {
+      addNotice("Bu isimde bir proje zaten var.");
+      return;
+    }
+    setProjects((items) => items.map((item) => item === oldName ? nextName : item));
+    if (activeProject === oldName) setActiveProject(nextName);
+    setOpenProjectMenu(null);
+    addNotice("Proje adı güncellendi.");
+  };
+  const deleteProject = (name: string) => {
+    if (!window.confirm(`“${name}” projesini silmek istiyor musunuz?`)) return;
+    const remaining = projects.filter((item) => item !== name);
+    setProjects(remaining);
+    if (activeProject === name) setActiveProject(remaining[0] ?? "");
+    setOpenProjectMenu(null);
+    addNotice("Proje listeden kaldırıldı.");
   };
   const addProject = () => {
     const value = projectInput.trim();
@@ -100,7 +121,14 @@ function App() {
         <div className="project-section">
           <div className="project-section-heading"><span>PROJELERİM</span><button className="new-project-btn" onClick={() => { setProjectInput(""); setShowProjectInput(true); }} aria-label="Yeni proje"><Plus size={17}/></button></div>
           {showProjectInput && <div className="project-create-row"><input autoFocus value={projectInput} onChange={(e) => setProjectInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") addProject(); if (e.key === "Escape") setShowProjectInput(false); }} placeholder="Proje adı..."/><button onClick={addProject} aria-label="Projeyi oluştur"><Check size={15}/></button></div>}
-          <div className="project-list">{projects.map((project) => <button key={project} className={"project-item " + (activeProject === project ? "selected" : "")} onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); }}><Folder size={16}/><span>{project}</span></button>)}</div>
+          <div className="project-list">{projects.map((project) => <div key={project} className={"project-row " + (activeProject === project ? "selected" : "")}>
+            <button className={"project-item " + (activeProject === project ? "selected" : "")} onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); setOpenProjectMenu(null); }}><Folder size={16}/><span>{project}</span></button>
+            <button className="project-more-btn" aria-label={project + " proje seçenekleri"} aria-expanded={openProjectMenu === project} onClick={(event) => { event.stopPropagation(); setOpenProjectMenu(openProjectMenu === project ? null : project); }}><MoreHorizontal size={18}/></button>
+            {openProjectMenu === project && <div className="project-context-menu">
+              <button onClick={() => renameProject(project)}>Yeniden adlandır</button>
+              <button className="danger" onClick={() => deleteProject(project)}>Projeyi sil</button>
+            </div>}
+          </div>)}</div>
         </div>
         <div className="sidebar-bottom">
           <button className="profile-card" onClick={() => setActiveNav("Kullanıcı profili")}>
@@ -136,7 +164,15 @@ function App() {
           <div className="work-tabs" role="tablist" aria-label="Çalışma alanı sekmeleri">
             {workTabs.map(({label, icon: Icon}) => <button key={label} className={"work-tab " + (workTab === label ? "selected" : "")} onClick={() => setWorkTab(label)} role="tab" aria-selected={workTab === label}><Icon size={19}/>{label}</button>)}
           </div>
-          <div className="work-project"><span className="online-dot"/>{activeProject}</div>
+          <div className="work-project">
+            <span className="online-dot"/>
+            <span className="work-project-name"><Folder size={15}/>{activeProject || "Proje seçilmedi"}</span>
+            <button className="work-project-more" aria-label="Açık proje seçenekleri" aria-expanded={openProjectMenu === "__active__"} onClick={() => setOpenProjectMenu(openProjectMenu === "__active__" ? null : "__active__")}><MoreHorizontal size={19}/></button>
+            {openProjectMenu === "__active__" && activeProject && <div className="work-project-menu">
+              <button onClick={() => { setOpenProjectMenu(null); renameProject(activeProject); }}>Yeniden adlandır</button>
+              <button className="danger" onClick={() => deleteProject(activeProject)}>Projeyi sil</button>
+            </div>}
+          </div>
         </header>
 
         {workTab === "Sohbet" && <>
