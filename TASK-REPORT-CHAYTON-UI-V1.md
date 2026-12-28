@@ -1,53 +1,54 @@
-# CHAYTON — UI V1 Professional Workspace
+# CHAYTON — Workspace UI V1 Reference Redesign
 
-- Task ID: CHAYTON-UI-V1-20261228
-- Branch: feat/ui-v1-professional-workspace
-- Scope: Frontend / UI/UX only
+- Task ID: CHAYTON-WORKSPACE-REDESIGN-20261228
+- Branch: main
+- Scope: Existing frontend files replaced in place; no new branch created.
+- Reference: User-provided CHAYTON Workspace V1 three-panel design.
 
 ## Summary
-Updated the existing React + TypeScript + Vite workspace into a responsive three-area UI: navigation/projects, central conversation, and outputs/preview. No Supabase, authentication, secrets, AI gateway, or agent backend changes were made.
+Replaced the previous workspace presentation with the supplied CHAYTON reference layout while retaining the existing React + TypeScript + Vite application structure.
 
 ## Implemented
-- Navigation active states, project filtering and local project creation flow.
-- PIA messages left / user messages right; Enter sends and Shift+Enter inserts a newline.
-- Explicit local mock chat adapter; it does not call an AI service.
-- Local file selection UI; files are session-only references and are not uploaded.
-- Preview / Files / Code tabs, local demo HTML output, copy and download controls.
-- HTML preview rendered inside sandboxed iframe (sandbox="allow-forms"); no scripts or same-origin permissions granted.
-- Preview width control, zoom, device viewport presets, close/open and mobile preview view.
-- Responsive mobile navigation and separate preview screen.
-- Semantic labels, keyboard focus styles and reduced-motion support.
+- Left navigation with Workspace, Projects, Library, Plugins, Skills and Tools.
+- User profile and Settings positioned at the lower-left.
+- Central workspace tabs: Chat, Tasks, Files and Report.
+- PIA messages aligned left and user messages aligned right.
+- Composer with attachment selection, send action, Enter-to-send and Shift+Enter newline.
+- Right output tabs: Preview, Code, Files and Terminal.
+- Sandboxed HTML preview with desktop/mobile viewport selection.
+- Bottom subscription and credit bar.
+- Responsive desktop, tablet and mobile layouts; mobile preview opens as an overlay.
+- Terminal UI explicitly reports that its backend is not connected; it does not execute commands.
+- Demo credit figures and local UI data are not represented as live backend values.
 
 ## Files changed
-- src/App.tsx — workspace state, components and frontend-only adapters.
-- src/styles.css — shared design tokens, component rules and responsive breakpoints.
-- README.md — current frontend scope and limitations.
-- TASK-REPORT-CHAYTON-UI-V1.md — this report.
+- `src/App.tsx` — workspace layout, tabs, local UI interactions and explicit integration boundaries.
+- `src/styles.css` — reference-based visual system and responsive layout.
+- `README.md` — updated current UI scope and integration limitations.
+- `TASK-REPORT-CHAYTON-UI-V1.md` — this report.
 
-## Test status — NOT RUN
-This GitHub-only editing session does not provide a local Node install or browser runtime. The following checks have not been executed and are not marked as passing:
-- npm install
-- TypeScript validation / npm run build
-- Browser console inspection
-- Desktop / tablet / mobile browser checks
-- Chat, project, tabs, panel and keyboard interaction tests
-- Playwright E2E
+## Not connected in this UI task
+- Authentication and user profile service
+- Supabase persistence
+- Real PIA / agent orchestration
+- Real task telemetry and progress
+- File upload and durable project file storage
+- Live development server / HMR preview URL
+- Real terminal backend
+- Token & Cost Manager subscription and credit data
 
-Run locally/CI:
+## Verification status
+- GitHub file updates: completed.
+- Automated TypeScript build: NOT RUN in this GitHub editing session.
+- Browser visual / responsive test: NOT RUN.
+- Playwright E2E: NOT RUN.
+- Backend integration tests: NOT RUN.
 
+Run locally or in CI:
 ```bash
 npm install
 npm run build
 ```
 
 ## Known limitations
-- Chat uses a disclosed local mock adapter; no real PIA/AI service.
-- Projects and messages are in-memory and reset on reload.
-- Selected files are tracked only in the UI; no upload or persistence service exists.
-- PDF, DOCX, XLSX, PPTX, image and ZIP rich rendering are not implemented.
-- Full syntax highlighting / Markdown rendering is not included in this pass.
-- A sandboxed iframe is used for HTML; production should additionally use a dedicated isolated preview origin and restrictive CSP.
-- No Playwright dependency or browser automation was added.
-
-## Security / data boundary
-No Supabase connection, table mutation, authentication flow, API key, secret, AI Gateway integration or agent backend was introduced. Generated HTML is not executed in the parent application context.
+The task and report panels contain clearly contextualized demo content until their respective backend services are connected. Credit values are demo display values. Preview uses a sandboxed iframe for the local sample HTML; production must use an isolated preview origin and restrictive CSP.
