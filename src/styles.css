@@ -96,3 +96,20 @@
 .archived-row .project-item{color:#8792a5}
 .archived-row .project-more-btn{opacity:1}
 .project-context-menu{max-height:min(70vh,330px);overflow:auto}
+
+
+/* Authentication gate */
+.auth-screen{min-height:100dvh;display:grid;place-items:center;padding:24px;background:#f5f7fb}
+.auth-card{width:min(100%,430px);display:flex;flex-direction:column;gap:14px;padding:34px;border:1px solid #e5eaf2;border-radius:20px;background:#fff;box-shadow:0 18px 55px #18345d12}
+.auth-brand{display:flex;align-items:center;gap:12px;color:#0757e8}
+.auth-brand div{display:flex;flex-direction:column;gap:2px;color:#14213a}
+.auth-brand strong{font:800 22px 'Manrope',sans-serif;letter-spacing:-.5px}
+.auth-brand small{font-size:10px;color:#68758c}
+.auth-card h1{font:800 23px 'Manrope',sans-serif;color:#14213a;margin:8px 0 0}
+.auth-card>p{font-size:13px;color:#748096;margin:0 0 5px}
+.auth-card label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:700;color:#34445f}
+.auth-card input{height:44px;border:1px solid #dfe6f0;border-radius:10px;padding:0 12px;color:#172338;background:#fff}
+.auth-submit{height:46px;border:0;border-radius:11px;background:#0757e8;color:#fff;font-weight:700}
+.auth-submit:disabled{opacity:.5;cursor:not-allowed}
+.auth-switch{border:0;background:transparent;color:#0757e8;font-size:12px;padding:8px}
+.auth-error{padding:11px 12px;border:1px solid #f1caca;border-radius:9px;background:#fff5f5;color:#a22b2b;font-size:12px;line-height:1.5}
