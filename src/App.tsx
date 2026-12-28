@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Bell, Bird, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Code2, Download,
-  FileImage, FileText, FolderKanban, Globe2, LayoutDashboard, Library, FlaskConical, Info, History, StickyNote, CheckCircle2, Terminal, Maximize2,
+  FileImage, FileText, FolderKanban, Globe2, LayoutDashboard, Library, FlaskConical, Info, History, StickyNote, CheckCircle2,
   Maximize2, Menu, MessageSquare, MoreHorizontal, PanelRightClose, Paperclip,
   Plus, Puzzle, RefreshCw, Search, Send, Settings2, Sparkles, Trash2,
   UploadCloud, WandSparkles, X, ZoomIn, ZoomOut
