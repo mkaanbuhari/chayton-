@@ -55,6 +55,8 @@ function App() {
   const [testStatus, setTestStatus] = useState<"idle" | "running" | "passed">("passed");
   const [expandedTools, setExpandedTools] = useState<string[]>(["Proje Bilgisi"]);
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [messageFeedback, setMessageFeedback] = useState<Record<string, "like" | "dislike">>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messageEndRef = useRef<HTMLDivElement>(null);
 
@@ -119,6 +121,41 @@ function App() {
   const panelStyle = undefined;
   const toggleTool = (name: string) => setExpandedTools((items) => items.includes(name) ? items.filter((item) => item !== name) : [...items, name]);
   const runTests = () => { setTestStatus("running"); window.setTimeout(() => setTestStatus("passed"), 850); };
+  const renameProject = (project: Project) => {
+    const name = window.prompt("Proje adını değiştir", project.name)?.trim();
+    if (!name) return;
+    setProjects((items) => items.map((item) => item.id === project.id ? { ...item, name } : item));
+    setNotice("Proje adı güncellendi.");
+    setOpenMenu(null);
+  };
+  const duplicateProject = (project: Project) => {
+    const copy = { ...project, id: `project-${Date.now()}`, name: `${project.name} (Kopya)` };
+    setProjects((items) => [...items, copy]);
+    setActiveProject(copy.id);
+    setNotice("Proje kopyası oluşturuldu.");
+    setOpenMenu(null);
+  };
+  const deleteProject = (project: Project) => {
+    if (projects.length <= 1) { setNotice("En az bir proje bulunmalı."); setOpenMenu(null); return; }
+    if (!window.confirm(`“${project.name}” projesini silmek istiyor musun?`)) return;
+    const remaining = projects.filter((item) => item.id !== project.id);
+    setProjects(remaining);
+    if (activeProject === project.id) setActiveProject(remaining[0].id);
+    setNotice("Proje bu oturumdan kaldırıldı.");
+    setOpenMenu(null);
+  };
+  const exportConversation = () => {
+    const content = messages.map((message) => `${message.role === "pia" ? "CHAYTON" : "SİZ"} · ${message.time}\\n${message.text}`).join("\\n\\n");
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url; anchor.download = `${currentProject?.name ?? "chayton"}-sohbet.txt`; anchor.click();
+    URL.revokeObjectURL(url); setOpenMenu(null);
+  };
+  const regenerateMessage = (message: Message) => {
+    setNotice("Bu sürümde PIA bağlantısı olmadığı için yanıt yeniden üretilemez.");
+    setOpenMenu(null);
+  };
 
   return (
     <main className={`app-shell ${previewOpen ? "" : "preview-hidden"} ${expandedPreview ? "preview-expanded" : ""}`} style={panelStyle}>
@@ -142,7 +179,10 @@ function App() {
             {showProjects && <div className="project-list">
               {projects.filter((p) => p.name.toLocaleLowerCase("tr").includes(search.toLocaleLowerCase("tr"))).map((project) =>
                 <div className={activeProject === project.id ? "project-item selected" : "project-item"} key={project.id}>
-                  <button onClick={() => { setActiveProject(project.id); setSidebarOpen(false); }}><span className={`project-dot ${project.color}`} />{project.name}</button><span className="project-state" title={activeProject === project.id ? "Aktif proje" : "Proje"} />
+                  <button className="project-select" onClick={() => { setActiveProject(project.id); setSidebarOpen(false); }}><span className={`project-dot ${project.color}`} />{project.name}</button>
+                  <div className="menu-anchor"><button className="menu-trigger-button project-menu-trigger" aria-label={`${project.name} proje menüsü`} aria-expanded={openMenu === `project-${project.id}`} onClick={() => setOpenMenu(openMenu === `project-${project.id}` ? null : `project-${project.id}`)}><MoreHorizontal size={17}/></button>
+                    {openMenu === `project-${project.id}` && <div className="dropdown-menu project-dropdown"><button onClick={() => renameProject(project)}>Yeniden adlandır</button><button onClick={() => duplicateProject(project)}>Projeyi çoğalt</button><button className="danger-menu-item" onClick={() => deleteProject(project)}>Projeyi sil</button></div>}
+                  </div><span className="project-state" title={activeProject === project.id ? "Aktif proje" : "Proje"} />
                 </div>)}
               <button className="project-add" onClick={() => setShowProjectForm(true)}><Plus size={13} /> Yeni proje</button>
             </div>}
@@ -161,7 +201,10 @@ function App() {
 
       <section className={mobileView === "preview" ? "chat-panel mobile-view-hidden" : "chat-panel"} aria-label="Sohbet alanı">
         <header className="chat-header"><div className="chat-title-wrap"><button className="icon-button mobile-only menu-trigger" onClick={() => setSidebarOpen(true)} aria-label="Navigasyonu aç"><Menu size={19} /></button><div><div className="eyebrow">PROJE / ÇALIŞMA ALANI</div><h1>{currentProject?.name ?? "Workspace"}</h1></div></div>
-          <div className="header-actions"><div className="project-status"><span className="status-dot" /> Yerel çalışma alanı</div><button className="icon-button mobile-only" onClick={() => { setPreviewOpen(true); setMobileView("preview"); }} aria-label="Çıktıları aç"><PanelRightClose size={18} /></button></div></header>
+          <div className="header-actions"><div className="project-status"><span className="status-dot" /> Yerel çalışma alanı</div>
+            <div className="menu-anchor"><button className="icon-button menu-trigger-button" aria-label="Sohbet menüsü" aria-expanded={openMenu === "chat"} onClick={() => setOpenMenu(openMenu === "chat" ? null : "chat")}><MoreHorizontal size={19}/></button>
+              {openMenu === "chat" && <div className="dropdown-menu chat-dropdown"><button onClick={exportConversation}><Download size={14}/> Sohbeti dışa aktar</button><button onClick={() => { setMessages([]); setOpenMenu(null); setNotice("Sohbet görünümü temizlendi."); }}><Trash2 size={14}/> Sohbeti temizle</button><button onClick={() => { setActiveNav("Ayarlar"); setOpenMenu(null); }}><Settings2 size={14}/> Sohbet ayarları</button></div>}
+            </div><button className="icon-button mobile-only" onClick={() => { setPreviewOpen(true); setMobileView("preview"); }} aria-label="Çıktıları aç"><PanelRightClose size={18} /></button></div></header>
         {activeNav !== "Çalışma Alanı" && activeNav !== "Sohbetler" && <div className="nav-context"><strong>{activeNav}</strong><span>Bu bölümün bağlantıları sonraki ürün aşamasında etkinleştirilecek.</span></div>}
         <div className="conversation" aria-live="polite"><div className="conversation-date"><span />BUGÜN<span /></div>
           {messages.map((message) => <div className={message.role === "user" ? "message-row user-row" : "message-row pia-row"} key={message.id}>
@@ -169,7 +212,16 @@ function App() {
             <div className={message.role === "user" ? "message-content user-content" : "message-content"}>
               <div className="message-meta">{message.role === "pia" ? "CHAYTON" : "SİZ"}<time>{message.time}</time></div>
               <div className={message.role === "user" ? "message-bubble user-bubble" : "message-bubble pia-bubble"}>{message.text}</div>
-              <div className="message-actions"><button onClick={() => copyText(message.text, message.id)}>{copiedId === message.id ? "Kopyalandı" : "Kopyala"}</button></div>
+              <div className="message-actions">
+                {message.role === "pia" && <>
+                  <button className={messageFeedback[message.id] === "like" ? "message-feedback active" : "message-feedback"} aria-label="Yanıtı beğen" title="Beğen" onClick={() => setMessageFeedback((items) => ({ ...items, [message.id]: items[message.id] === "like" ? undefined as never : "like" }))}>👍</button>
+                  <button className={messageFeedback[message.id] === "dislike" ? "message-feedback active" : "message-feedback"} aria-label="Yanıtı beğenme" title="Beğenme" onClick={() => setMessageFeedback((items) => ({ ...items, [message.id]: items[message.id] === "dislike" ? undefined as never : "dislike" }))}>👎</button>
+                </>}
+                <button onClick={() => copyText(message.text, message.id)}>{copiedId === message.id ? "Kopyalandı" : "Kopyala"}</button>
+                {message.role === "pia" && <div className="menu-anchor"><button className="message-feedback menu-trigger-button" aria-label="PIA yanıt menüsü" aria-expanded={openMenu === `message-${message.id}`} onClick={() => setOpenMenu(openMenu === `message-${message.id}` ? null : `message-${message.id}`)}><MoreHorizontal size={16}/></button>
+                  {openMenu === `message-${message.id}` && <div className="dropdown-menu message-dropdown"><button onClick={() => regenerateMessage(message)}><RefreshCw size={14}/> Yanıtı yeniden oluştur</button><button onClick={() => { copyText(message.text, message.id); setOpenMenu(null); }}><FileText size={14}/> Mesajı kopyala</button><button onClick={() => { setNotice("Geri bildirimin bu arayüz demosunda kaydedilmedi."); setOpenMenu(null); }}><Info size={14}/> Geri bildirim gönder</button></div>}
+                </div>}
+              </div>
             </div>
             {message.role === "user" && <div className="user-message-avatar">C</div>}
           </div>)}
