@@ -43,9 +43,9 @@ function App() {
   const [projectSettingsFor, setProjectSettingsFor] = useState<string | null>(null);
   const [pinnedProjects, setPinnedProjects] = useState<string[]>([]);
   const [archivedProjects, setArchivedProjects] = useState<string[]>([]);
-  const [libraryOpen, setLibraryOpen] = useState(true);
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
-  const [previewOpen, setPreviewOpen] = useState(true);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mobileOutputOpen, setMobileOutputOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
