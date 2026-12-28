@@ -166,7 +166,7 @@ function App() {
     setOpenProjectMenu(null);
     addNotice("Proje arşivden çıkarıldı.");
   };
-  const renameProject = (oldName: string) => {
+  const renameProject = async (oldName: string) => {
     const nextName = window.prompt("Yeni proje adı", oldName)?.trim();
     if (!nextName || nextName === oldName) return;
     if (projects.some((item) => item.toLocaleLowerCase("tr-TR") === nextName.toLocaleLowerCase("tr-TR"))) {
