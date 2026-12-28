@@ -135,11 +135,9 @@ function App() {
                   <div className="pia-bubble">
                     <p>{message.text}</p>
                     <div className="work-status-card">
-                      <div className="status-row"><Check className="complete-icon"/>Proje çalışma alanı hazırlandı</div>
                       <div className="status-row"><Check className="complete-icon"/>Arayüz bileşenleri yerleştirildi</div>
-                      <div className="status-row"><span className="pending-ring"/>Backend servis bağlantısı bekleniyor</div>
-                      <div className="progress-track"><span style={{width:"68%"}}/></div>
-                      <div className="progress-caption"><span>Arayüz hazırlık durumu</span><strong>%68</strong></div>
+                      <div className="status-row"><Check className="complete-icon"/>Üç panelli yerleşim hazırlandı</div>
+                      <div className="status-row"><span className="pending-ring"/>Gerçek PIA ve backend bağlantısı bekleniyor</div>
                     </div>
                   </div>
                   <div className="activity-card"><span className="activity-icon"><Code2/></span><span><strong>Workspace arayüzü hazır</strong><small>Gerçek PIA, görev ve proje servisleri henüz bağlanmadı.</small></span></div>
@@ -169,7 +167,7 @@ function App() {
           <div className="output-tabs" role="tablist" aria-label="Çıktı paneli sekmeleri">
             {outputTabs.map(({label, icon: Icon}) => <button key={label} className={"output-tab " + (outputTab === label ? "selected" : "")} onClick={() => setOutputTab(label)} role="tab" aria-selected={outputTab === label}><Icon size={18}/>{label}</button>)}
           </div>
-          <button className="icon-btn expand-btn" onClick={() => setPreviewOpen(false)} aria-label="Önizleme panelini daralt"><PanelRightClose size={18}/></button>
+          <button className="icon-btn expand-btn" onClick={() => { if (mobileOutputOpen) setMobileOutputOpen(false); else setPreviewOpen(false); }} aria-label="Önizleme panelini kapat"><X size={18}/></button>
         </header>
         {outputTab === "Önizleme" && <div className="preview-area">
           <div className="preview-address"><span className="online-dot"/><strong>Canlı Önizleme</strong><div className="url-field">http://localhost:5173</div><button className="icon-btn" onClick={() => addNotice("Bu örnek arayüzde gerçek geliştirme sunucusu bağlı değil.")} aria-label="Önizleme adresini aç"><Maximize2 size={17}/></button></div>
@@ -187,7 +185,7 @@ function App() {
       </aside>}
 
       {!previewOpen && <button className="reopen-preview" onClick={() => setPreviewOpen(true)}><PanelRightClose size={17}/> Önizlemeyi aç</button>}
-      <footer className="billing-bar"><div className="billing-spacer"/><div className="plan-pill"><Crown size={19}/> PRO Plan</div><div className="billing-divider"/><div className="credit-info"><Coins size={22}/><strong>Kredi:</strong><b>24.680 / 50.000</b></div><div className="credit-track"><span/></div></footer>
+      <footer className="billing-bar"><div className="billing-spacer"/><div className="plan-pill"><Crown size={19}/> PRO Plan</div><div className="billing-divider"/><div className="credit-info"><Coins size={22}/><strong>Kredi (demo):</strong><b>24.680 / 50.000</b></div><div className="credit-track"><span/></div></footer>
       {!previewOpen && null}
       <button className="mobile-output-trigger" onClick={() => {setPreviewOpen(true);setMobileOutputOpen(true);}}><Monitor size={17}/> Önizleme</button>
       {notice && <div className="toast" role="status">{notice}<button onClick={() => setNotice("")}><X size={14}/></button></div>}
