@@ -2,23 +2,24 @@
 
 **See Further. Build Faster.**
 
-CHAYTON is being rebuilt as a clean, AI-powered autonomous workspace.
+CHAYTON is a premium AI autonomous workspace UI foundation.
 
-## Frontend
-
-- React + TypeScript + Vite
-- Three-panel workspace: navigation/PIA, conversation, live preview
-- Turkish-first UI shell; localization architecture will follow
-- No backend or Supabase writes are part of this UI foundation
+## Frontend stack
+- React 18 + TypeScript (strict) + Vite
+- Lucide React icons
+- Three-area workspace: navigation, conversation, output/preview
+- Shared design tokens and responsive CSS
 
 ## Development
-
 ```bash
 npm install
 npm run dev
 npm run build
 ```
 
-## Current scope
+## UI V1 scope
+This stage is frontend-only. Chat uses an explicit local mock adapter; projects and file references are in-memory. Generated HTML preview is isolated in a sandboxed iframe.
 
-This repository starts with the UI foundation only. Authentication, AI Gateway, agent orchestration, project persistence, and Supabase integration will be connected after the interface and interaction model are established.
+Authentication, persistence, Supabase, AI Gateway, PIA/agent orchestration and file-upload services are intentionally not connected in this phase.
+
+See `TASK-REPORT-CHAYTON-UI-V1.md` for implementation scope, limitations and test status.
