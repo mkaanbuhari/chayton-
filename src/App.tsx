@@ -177,6 +177,7 @@ function App() {
   const restoreProject = async (name: string) => {
     if (supabase && projectIds[name]) { const { error } = await supabase.from("user_projects").update({ status: "active" }).eq("id", projectIds[name]); if (error) { addNotice("Arşivden çıkarılamadı: " + error.message); return; } }
     setArchivedProjects((items) => items.filter((item) => item !== name));
+    setProjects((items) => items.includes(name) ? items : [...items, name]);
     setOpenProjectMenu(null);
     addNotice("Proje arşivden çıkarıldı.");
   };
