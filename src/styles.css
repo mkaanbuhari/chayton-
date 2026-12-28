@@ -88,3 +88,26 @@
 @media(max-width:1000px){.app-shell{grid-template-columns:190px minmax(260px,34%) minmax(330px,1fr)}.project-tools-panel{position:fixed;right:0;top:72px;bottom:0;width:270px;z-index:40;box-shadow:-10px 0 30px #17396820}.preview-hidden .project-tools-panel{display:none}.workbench-panel{grid-column:3}.chat-panel{grid-column:2}.preview-hidden{grid-template-columns:190px minmax(260px,34%) minmax(330px,1fr)!important}}
 @media(max-width:760px){.app-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:62px minmax(0,1fr)}.sidebar{display:none}.chat-panel{grid-column:1;grid-row:2}.workbench-panel{display:none}.project-tools-panel{display:none;top:62px;width:min(300px,88vw)}.app-shell:not(.preview-hidden) .project-tools-panel{display:flex}.preview-hidden{grid-template-columns:minmax(0,1fr)!important}.open-preview-tab{display:flex;right:8px;top:auto;bottom:88px;writing-mode:horizontal-tb;border:1px solid #d7e3f5;border-radius:9px;padding:9px 12px;background:#fff;box-shadow:0 4px 15px #19396820}.chat-header{grid-column:1}.global-header{grid-column:1}}
 @media(min-width:761px) and (max-width:1000px){.open-preview-tab{display:flex}}
+
+
+/* Legacy three-dot menus: preserve their original locations and compact dropdown behavior */
+.project-item{position:relative;display:flex;align-items:center;gap:2px;padding-right:3px}
+.project-item>button.project-select{flex:1;min-width:0;display:flex;align-items:center;gap:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.project-state{margin-left:auto;flex-shrink:0}
+.menu-anchor{position:relative;display:inline-flex;align-items:center}
+.menu-trigger-button{display:grid;place-items:center;flex-shrink:0}
+.project-menu-trigger{width:25px;height:25px;border:0;border-radius:6px;background:transparent;color:#73819a;opacity:0}
+.project-item:hover .project-menu-trigger,.project-item.selected .project-menu-trigger,.project-menu-trigger:focus-visible{opacity:1}
+.project-menu-trigger:hover,.menu-trigger-button:hover{background:#edf3fc;color:#075bdc}
+.dropdown-menu{position:absolute;z-index:75;top:calc(100% + 5px);right:0;min-width:185px;padding:5px;background:#fff;border:1px solid #dce5f2;border-radius:9px;box-shadow:0 10px 28px #142b4c20;display:flex;flex-direction:column}
+.dropdown-menu button{min-height:34px;display:flex;align-items:center;gap:9px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:#34445f;text-align:left;font-size:11px;white-space:nowrap}
+.dropdown-menu button:hover{background:#f0f5fd;color:#075bdc}
+.dropdown-menu .danger-menu-item{color:#c44f54}
+.dropdown-menu .danger-menu-item:hover{background:#fff1f1;color:#b83e45}
+.chat-dropdown{min-width:190px}
+.message-dropdown{min-width:205px;bottom:calc(100% + 5px);top:auto}
+.message-actions{display:flex;align-items:center;gap:7px;position:relative}
+.message-feedback{width:25px;height:24px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:#8190a7;font-size:12px}
+.message-feedback.active{background:#e6f0ff;color:#075bdc}
+.message-actions .menu-anchor{margin-left:0}
+@media(max-width:760px){.project-menu-trigger{opacity:1}.chat-dropdown{right:0;top:calc(100% + 4px)}.message-dropdown{right:0;left:auto}}
