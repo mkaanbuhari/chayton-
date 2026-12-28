@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { supabase, supabaseConfigured } from "./lib/supabase";
 import {
   Bird, BriefcaseBusiness, Check, ChevronDown, ChevronRight, CircleHelp, Code2,
   Coins, Crown, Download, FileText, Folder, FolderOpen, Home, Library, Maximize2,
@@ -8,7 +9,7 @@ import {
 } from "lucide-react";
 
 type Role = "pia" | "user";
-type Message = { id: number; role: Role; text: string; time: string };
+type Message = { id: string | number; role: Role; text: string; time: string };
 type WorkTab = "Sohbet" | "Görevler" | "Dosyalar" | "Rapor";
 type OutputTab = "Önizleme" | "Kod" | "Dosyalar" | "Terminal";
 
@@ -19,12 +20,19 @@ function App() {
   const [workTab, setWorkTab] = useState<WorkTab>("Sohbet");
   const [outputTab, setOutputTab] = useState<OutputTab>("Önizleme");
   const [draft, setDraft] = useState("");
-  const [messages, setMessages] = useState<Message[]>([
-    { id: 1, role: "user", text: "Bana modern bir SaaS proje yönetim uygulaması oluştur. React, TypeScript ve Tailwind kullan.", time: "12:10" },
-    { id: 2, role: "pia", text: "Anlaşıldı ortak. 🚀 Bu arayüz sürümünde çalışma akışını ve önizleme alanını hazırladım. Gerçek proje üretimi için PIA servis bağlantısı henüz etkin değil.", time: "12:10" }
-  ]);
-  const [projects, setProjects] = useState(["SaaS Yönetim Paneli", "E-ticaret Platformu", "Mobil Uygulama"]);
-  const [activeProject, setActiveProject] = useState("SaaS Yönetim Paneli");
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [authUser, setAuthUser] = useState<{ id: string; email?: string } | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [projectIds, setProjectIds] = useState<Record<string, string>>({});
+  const [subscription, setSubscription] = useState<{plan_code:string;status:string}|null>(null);
+  const [wallet, setWallet] = useState<{balance:number;reserved:number}|null>(null);
+  const [projects, setProjects] = useState<string[]>([]);
+  const [activeProject, setActiveProject] = useState("");
   const [projectInput, setProjectInput] = useState("");
   const [showProjectInput, setShowProjectInput] = useState(false);
   const [openProjectMenu, setOpenProjectMenu] = useState<string | null>(null);
@@ -40,17 +48,73 @@ function App() {
   const [files, setFiles] = useState<File[]>([]);
   const [html, setHtml] = useState<string | null>(starterHtml);
   const [terminalInput, setTerminalInput] = useState("");
-  const [terminalLines, setTerminalLines] = useState<string[]>(["CHAYTON Terminal", "Bu arayüz demosunda gerçek terminal bağlantısı etkin değil."]);
+  const [terminalLines, setTerminalLines] = useState<string[]>(["CHAYTON Terminal", "Güvenlik nedeniyle uzak terminal backend bağlantısı kurulana kadar devre dışıdır."]);
+
+  useEffect(() => {
+    if (!supabase) { setAuthLoading(false); return; }
+    supabase.auth.getSession().then(({ data }) => { setAuthUser(data.session?.user ? { id: data.session.user.id, email: data.session.user.email } : null); setAuthLoading(false); });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setAuthUser(session?.user ? { id: session.user.id, email: session.user.email } : null));
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!supabase || !authUser) { setProjects([]); setProjectIds({}); setMessages([]); return; }
+    let alive = true;
+    const loadWorkspace = async () => {
+      const [projectResult, subscriptionResult, walletResult] = await Promise.all([
+        supabase!.from("user_projects").select("id,name,status,pinned_at").eq("user_id", authUser.id).order("updated_at", { ascending: false }),
+        supabase!.from("user_subscriptions").select("plan_code,status").eq("user_id", authUser.id).maybeSingle(),
+        supabase!.from("credit_wallets").select("balance,reserved").eq("user_id", authUser.id).maybeSingle()
+      ]);
+      if (!alive) return;
+      if (projectResult.error) { addNotice("Projeler yüklenemedi: " + projectResult.error.message); return; }
+      const rows = projectResult.data ?? [];
+      const activeRows = rows.filter((row) => row.status === "active");
+      setProjects(activeRows.map((row) => row.name));
+      setArchivedProjects(rows.filter((row) => row.status === "archived").map((row) => row.name));
+      setProjectIds(Object.fromEntries(rows.map((row) => [row.name, row.id])));
+      setPinnedProjects(rows.filter((row) => row.pinned_at).map((row) => row.name));
+      setActiveProject((current) => activeRows.some((row) => row.name === current) ? current : activeRows[0]?.name ?? "");
+      setSubscription(subscriptionResult.data ?? null);
+      setWallet(walletResult.data ?? null);
+      await supabase!.from("user_profiles").upsert({ user_id: authUser.id, display_name: authUser.email?.split("@")[0] ?? "Kullanıcı", locale: "tr", timezone: "Europe/Istanbul" }, { onConflict: "user_id", ignoreDuplicates: true });
+    };
+    void loadWorkspace();
+    return () => { alive = false; };
+  }, [authUser?.id]);
+
+  useEffect(() => {
+    if (!supabase || !authUser || !activeProject || !projectIds[activeProject]) { setMessages([]); return; }
+    let alive = true;
+    supabase.from("project_messages").select("id,role,content,created_at").eq("project_id", projectIds[activeProject]).order("created_at", { ascending: true }).then(({ data, error }) => {
+      if (!alive) return;
+      if (error) { addNotice("Sohbet geçmişi yüklenemedi: " + error.message); return; }
+      setMessages((data ?? []).map((row) => ({ id: row.id, role: row.role as Role, text: row.content, time: new Date(row.created_at).toLocaleTimeString("tr-TR", {hour:"2-digit",minute:"2-digit"}) })));
+    });
+    return () => { alive = false; };
+  }, [authUser?.id, activeProject, projectIds]);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const addNotice = (value: string) => { setNotice(value); window.setTimeout(() => setNotice(""), 2800); };
-  const sendMessage = () => {
+  const submitAuth = async (event: React.FormEvent) => {
+    event.preventDefault(); setAuthError(""); setAuthBusy(true);
+    if (!supabase) { setAuthError("Supabase yapılandırması eksik. Vercel ortam değişkenlerini kontrol edin."); setAuthBusy(false); return; }
+    const result = authMode === "signup" ? await supabase.auth.signUp({ email: authEmail.trim(), password: authPassword }) : await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPassword });
+    if (result.error) setAuthError(result.error.message);
+    else if (authMode === "signup" && !result.data.session) setAuthError("Kayıt oluşturuldu. Giriş yapmadan önce e-posta adresinizi doğrulayın.");
+    setAuthBusy(false);
+  };
+  const signOut = async () => { if (supabase) { const { error } = await supabase.auth.signOut(); if (error) addNotice(error.message); else addNotice("Oturum kapatıldı."); } };
+  const sendMessage = async () => {
     const value = draft.trim();
     if (!value) return;
     const now = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-    setMessages((old) => [...old, { id: Date.now(), role: "user", text: value, time: now }]);
+    if (!supabase || !authUser || !activeProject || !projectIds[activeProject]) { addNotice("Önce bir proje oluşturun veya seçin."); return; }
+    const { data, error } = await supabase.from("project_messages").insert({ project_id: projectIds[activeProject], user_id: authUser.id, role: "user", content: value }).select("id,created_at").single();
+    if (error) { addNotice("Mesaj kaydedilemedi: " + error.message); return; }
+    setMessages((old) => [...old, { id: data.id, role: "user", text: value, time: new Date(data.created_at).toLocaleTimeString("tr-TR", {hour:"2-digit",minute:"2-digit"}) }]);
     setDraft("");
-    addNotice("Mesaj yerel demo sohbetine eklendi. PIA servisi bağlı değil.");
+    addNotice("Mesaj güvenli şekilde proje geçmişine kaydedildi. PIA yanıt motoru henüz bağlı değil.");
   };
   const projectLink = (name: string) => {
     const url = new URL(window.location.href);
@@ -79,13 +143,15 @@ function App() {
     }
     setOpenProjectMenu(null);
   };
-  const togglePinProject = (name: string) => {
+  const togglePinProject = async (name: string) => {
     const isPinned = pinnedProjects.includes(name);
+    if (supabase && projectIds[name]) { const { error } = await supabase.from("user_projects").update({ pinned_at: isPinned ? null : new Date().toISOString() }).eq("id", projectIds[name]); if (error) { addNotice("Sabitleme kaydedilemedi: " + error.message); return; } }
     setPinnedProjects((items) => isPinned ? items.filter((item) => item !== name) : [...items, name]);
     setOpenProjectMenu(null);
     addNotice(isPinned ? "Proje sabitlemeden çıkarıldı." : "Proje sabitlendi.");
   };
-  const archiveProject = (name: string) => {
+  const archiveProject = async (name: string) => {
+    if (supabase && projectIds[name]) { const { error } = await supabase.from("user_projects").update({ status: "archived" }).eq("id", projectIds[name]); if (error) { addNotice("Arşivleme başarısız: " + error.message); return; } }
     setArchivedProjects((items) => [...items, name]);
     if (activeProject === name) {
       const next = projects.find((item) => item !== name && !archivedProjects.includes(item));
@@ -94,7 +160,8 @@ function App() {
     setOpenProjectMenu(null);
     addNotice("Proje arşive taşındı.");
   };
-  const restoreProject = (name: string) => {
+  const restoreProject = async (name: string) => {
+    if (supabase && projectIds[name]) { const { error } = await supabase.from("user_projects").update({ status: "active" }).eq("id", projectIds[name]); if (error) { addNotice("Arşivden çıkarılamadı: " + error.message); return; } }
     setArchivedProjects((items) => items.filter((item) => item !== name));
     setOpenProjectMenu(null);
     addNotice("Proje arşivden çıkarıldı.");
@@ -106,6 +173,8 @@ function App() {
       addNotice("Bu isimde bir proje zaten var.");
       return;
     }
+    if (supabase && projectIds[oldName]) { const { error } = await supabase.from("user_projects").update({ name: nextName }).eq("id", projectIds[oldName]); if (error) { addNotice("Proje adı güncellenemedi: " + error.message); return; } }
+    setProjectIds((items) => { const next = { ...items, [nextName]: items[oldName] }; delete next[oldName]; return next; });
     setProjects((items) => items.map((item) => item === oldName ? nextName : item));
     setPinnedProjects((items) => items.map((item) => item === oldName ? nextName : item));
     setArchivedProjects((items) => items.map((item) => item === oldName ? nextName : item));
@@ -113,9 +182,11 @@ function App() {
     setOpenProjectMenu(null);
     addNotice("Proje adı güncellendi.");
   };
-  const deleteProject = (name: string) => {
+  const deleteProject = async (name: string) => {
     if (!window.confirm(`“${name}” projesini silmek istiyor musunuz?`)) return;
     const remaining = projects.filter((item) => item !== name && !archivedProjects.includes(item));
+    if (supabase && projectIds[name]) { const { error } = await supabase.from("user_projects").delete().eq("id", projectIds[name]); if (error) { addNotice("Proje silinemedi: " + error.message); return; } }
+    setProjectIds((items) => { const next = { ...items }; delete next[name]; return next; });
     setProjects((items) => items.filter((item) => item !== name));
     setPinnedProjects((items) => items.filter((item) => item !== name));
     setArchivedProjects((items) => items.filter((item) => item !== name));
@@ -123,19 +194,31 @@ function App() {
     setOpenProjectMenu(null);
     addNotice("Proje listeden kaldırıldı.");
   };
-  const addProject = () => {
+  const addProject = async () => {
     const value = projectInput.trim();
-    if (!value) return;
+    if (!value || !supabase || !authUser) return;
+    if (projects.some((item) => item.toLocaleLowerCase("tr-TR") === value.toLocaleLowerCase("tr-TR")) || archivedProjects.includes(value)) { addNotice("Bu proje adı zaten kullanılıyor."); return; }
+    const { data, error } = await supabase.from("user_projects").insert({ user_id: authUser.id, name: value, status: "active" }).select("id").single();
+    if (error) { addNotice("Proje oluşturulamadı: " + error.message); return; }
+    setProjectIds((items) => ({ ...items, [value]: data.id }));
     setProjects((old) => [...old, value]);
     setActiveProject(value);
     setProjectInput("");
     setShowProjectInput(false);
-    addNotice("Proje bu oturum için eklendi.");
+    addNotice("Proje hesabınıza kaydedildi.");
   };
-  const handleFiles = (list: FileList | null) => {
-    if (!list) return;
-    setFiles((old) => [...old, ...Array.from(list)]);
-    addNotice("Dosyalar yalnızca bu tarayıcı oturumunda listeleniyor; sunucuya yüklenmedi.");
+  const handleFiles = async (list: FileList | null) => {
+    if (!list || !supabase || !authUser || !activeProject || !projectIds[activeProject]) { if (list) addNotice("Dosya yüklemek için önce bir proje seçin."); return; }
+    const selected = Array.from(list);
+    for (const file of selected) {
+      const path = `${authUser.id}/${projectIds[activeProject]}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const upload = await supabase.storage.from("project-files").upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
+      if (upload.error) { addNotice(`${file.name} yüklenemedi: ${upload.error.message}`); continue; }
+      const meta = await supabase.from("project_file_metadata").insert({ project_id: projectIds[activeProject], user_id: authUser.id, storage_path: path, file_name: file.name, mime_type: file.type, size_bytes: file.size });
+      if (meta.error) { await supabase.storage.from("project-files").remove([path]); addNotice(`${file.name} kaydı oluşturulamadı: ${meta.error.message}`); continue; }
+      setFiles((old) => [...old, file]);
+    }
+    addNotice("Dosya yükleme işlemi tamamlandı.");
   };
   const fileRows = useMemo(() => files.map((file) => ({ name: file.name, size: Math.max(1, Math.round(file.size / 1024)) + " KB" })), [files]);
   const runTerminalLine = () => {
@@ -152,6 +235,9 @@ function App() {
     { label: "Önizleme", icon: Monitor }, { label: "Kod", icon: Code2 },
     { label: "Dosyalar", icon: Folder }, { label: "Terminal", icon: Terminal }
   ];
+
+  if (authLoading) return <div className="auth-screen"><div className="auth-card"><div className="brand-symbol"><Bird size={34}/></div><h1>CHAYTON</h1><p>Güvenli çalışma alanınız hazırlanıyor…</p></div></div>;
+  if (!authUser) return <div className="auth-screen"><form className="auth-card" onSubmit={submitAuth}><div className="auth-brand"><Bird size={34}/><div><strong>CHAYTON</strong><small>See Further. Build Faster.</small></div></div><h1>{authMode === "login" ? "Hesabınıza giriş yapın" : "Hesabınızı oluşturun"}</h1><p>Projelerinize güvenli erişim için devam edin.</p>{!supabaseConfigured && <div className="auth-error">Supabase bağlantı ayarları eksik. Vercel ortam değişkenlerini ekleyin.</div>}<label>E-posta<input type="email" value={authEmail} onChange={(e)=>setAuthEmail(e.target.value)} required autoComplete="email"/></label><label>Şifre<input type="password" value={authPassword} onChange={(e)=>setAuthPassword(e.target.value)} required minLength={8} autoComplete={authMode === "login" ? "current-password" : "new-password"}/></label>{authError && <div className="auth-error" role="alert">{authError}</div>}<button className="auth-submit" disabled={authBusy || !supabaseConfigured}>{authBusy ? "İşleniyor…" : authMode === "login" ? "Giriş yap" : "Kayıt ol"}</button><button type="button" className="auth-switch" onClick={()=>{setAuthMode(authMode === "login" ? "signup" : "login");setAuthError("");}}>{authMode === "login" ? "Hesabınız yok mu? Kayıt olun" : "Zaten hesabınız var mı? Giriş yapın"}</button></form></div>;
 
   return (
     <main className={"workspace " + (!previewOpen ? "preview-collapsed " : "")}>
@@ -203,10 +289,11 @@ function App() {
         <div className="sidebar-bottom">
           <button className="profile-card" onClick={() => setActiveNav("Kullanıcı profili")}>
             <span className="profile-avatar"><Users size={20}/></span>
-            <span className="profile-meta"><strong>Kullanıcı</strong><small>Hesap ve tercihler</small></span>
+            <span className="profile-meta"><strong>{authUser.email?.split("@")[0] ?? "Kullanıcı"}</strong><small>Hesap ve tercihler</small></span>
             <ChevronDown size={16}/>
           </button>
           <button className={"settings-link " + (activeNav === "Ayarlar" ? "active" : "")} onClick={() => setActiveNav("Ayarlar")}><Settings/>Ayarlar</button>
+          <button className="settings-link" onClick={signOut}><X/>Oturumu kapat</button>
         </div>
       </aside>
 
@@ -217,11 +304,11 @@ function App() {
           <div className="settings-heading"><span className="settings-eyebrow">HESAP YÖNETİMİ</span><h1>Ayarlar</h1><p>Planınızı, kredi kullanımınızı ve hesap tercihlerinizi yönetin.</p></div>
           <section className="settings-section">
             <div className="settings-section-title"><div><h2>Planım</h2><p>Mevcut abonelik ve paket bilgileriniz.</p></div><span className="settings-status">Aktif</span></div>
-            <div className="settings-plan-card"><div className="settings-plan-icon"><Crown size={24}/></div><div className="settings-plan-copy"><span>MEVCUT PLAN</span><strong>PRO Plan</strong><small>Ücretlendirme ve plan yükseltme seçenekleri</small></div><button className="outline-btn" onClick={() => addNotice("Plan yönetimi henüz faturalandırma servisine bağlı değil.")}>Planı yönet <ChevronRight size={15}/></button></div>
+            <div className="settings-plan-card"><div className="settings-plan-icon"><Crown size={24}/></div><div className="settings-plan-copy"><span>MEVCUT PLAN</span><strong>{subscription?.plan_code?.toUpperCase() ?? "FREE"}</strong><small>{subscription ? `Abonelik durumu: ${subscription.status}` : "Henüz bir abonelik kaydı bulunmuyor."}</small></div><button className="outline-btn" onClick={() => addNotice("Plan yönetimi henüz faturalandırma servisine bağlı değil.")}>Planı yönet <ChevronRight size={15}/></button></div>
           </section>
           <section className="settings-section">
             <div className="settings-section-title"><div><h2>Kredi skoru ve bakiyesi</h2><p>Kullanılabilir krediniz ve dönem kullanımınız.</p></div></div>
-            <div className="credit-settings-card"><div className="credit-score-top"><div><span>KULLANILABİLİR KREDİ</span><strong>24.680 <small>/ 50.000</small></strong></div><div className="credit-score-number"><Coins size={20}/><b>49,36%</b><small>Kredi seviyesi</small></div></div><div className="credit-settings-track"><span/></div><div className="credit-settings-foot"><span>24.680 kredi kullanılabilir</span><span>50.000 kredi toplam</span></div></div>
+            <div className="credit-settings-card"><div className="credit-score-top"><div><span>KULLANILABİLİR KREDİ</span><strong>{wallet ? wallet.balance.toLocaleString("tr-TR") : "—"} <small>{wallet ? ` / ${wallet.reserved.toLocaleString("tr-TR")} ayrılmış` : "/ bakiye kaydı yok"}</small></strong></div><div className="credit-score-number"><Coins size={20}/><b>{wallet ? `${Math.max(0, wallet.balance).toLocaleString("tr-TR")}` : "—"}</b><small>Kredi seviyesi</small></div></div><div className="credit-settings-track"><span style={{width: wallet ? "100%" : "0%"}}/></div><div className="credit-settings-foot"><span>{wallet ? `${wallet.balance.toLocaleString("tr-TR")} kredi kullanılabilir` : "Kredi cüzdanı henüz oluşturulmadı"}</span><span>{wallet ? `${wallet.reserved.toLocaleString("tr-TR")} kredi ayrılmış` : "Bakiye verisi bekleniyor"}</span></div></div>
           </section>
           <section className="settings-section">
             <div className="settings-section-title"><div><h2>Hesap tercihleri</h2><p>Kişisel çalışma alanı ayarlarınız.</p></div></div>
