@@ -30,10 +30,9 @@ begin
   select secret_id into v_old_secret_id from public.user_integrations where user_id=p_user_id and provider=p_provider and external_account_id is not distinct from p_external_account_id;
   v_secret_id := vault.create_secret(p_token_payload::text,'chayton_'||p_provider||'_'||p_user_id::text,'CHAYTON user integration credential');
   insert into public.user_integrations(user_id,provider,account_label,external_account_id,scopes,secret_id,status,expires_at,updated_at)
-  values(p_user_id,p_provider,p_account_label,p_external_account_id,coalesce(p_scopes,'{}'),' '::uuid,'connected',p_expires_at,now())
+  values(p_user_id,p_provider,p_account_label,p_external_account_id,coalesce(p_scopes,'{}'),v_secret_id,'connected',p_expires_at,now())
   on conflict(user_id,provider,external_account_id) do update set account_label=excluded.account_label,scopes=excluded.scopes,secret_id=v_secret_id,status='connected',expires_at=excluded.expires_at,updated_at=now()
   returning id into v_connection_id;
-  update public.user_integrations set secret_id=v_secret_id where id=v_connection_id;
   if v_old_secret_id is not null and v_old_secret_id<>v_secret_id then delete from vault.secrets where id=v_old_secret_id; end if;
   return v_connection_id;
 end; $$;
