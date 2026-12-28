@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Bell, Bird, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Code2, Download,
-  FileImage, FileText, FolderKanban, Globe2, LayoutDashboard, Library,
+  FileImage, FileText, FolderKanban, Globe2, LayoutDashboard, Library, FlaskConical, Info, History, StickyNote, CheckCircle2, Terminal, Maximize2,
   Maximize2, Menu, MessageSquare, MoreHorizontal, PanelRightClose, Paperclip,
   Plus, Puzzle, RefreshCw, Search, Send, Settings2, Sparkles, Trash2,
   UploadCloud, WandSparkles, X, ZoomIn, ZoomOut
@@ -51,6 +51,10 @@ function App() {
   const [expandedPreview, setExpandedPreview] = useState(false);
   const [mobileView, setMobileView] = useState<"chat" | "preview">("chat");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [activeWorkbenchTab, setActiveWorkbenchTab] = useState("giris.js");
+  const [testStatus, setTestStatus] = useState<"idle" | "running" | "passed">("passed");
+  const [expandedTools, setExpandedTools] = useState<string[]>(["Proje Bilgisi"]);
+  const [rightPanelOpen, setRightPanelOpen] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messageEndRef = useRef<HTMLDivElement>(null);
 
@@ -112,7 +116,9 @@ function App() {
     anchor.href = url; anchor.download = file.name; anchor.click(); URL.revokeObjectURL(url);
   };
 
-  const panelStyle = previewOpen && window.innerWidth > 850 ? { gridTemplateColumns: `258px minmax(390px,1fr) minmax(320px,${previewWidth}%)` } : undefined;
+  const panelStyle = undefined;
+  const toggleTool = (name: string) => setExpandedTools((items) => items.includes(name) ? items.filter((item) => item !== name) : [...items, name]);
+  const runTests = () => { setTestStatus("running"); window.setTimeout(() => setTestStatus("passed"), 850); };
 
   return (
     <main className={`app-shell ${previewOpen ? "" : "preview-hidden"} ${expandedPreview ? "preview-expanded" : ""}`} style={panelStyle}>
@@ -176,13 +182,53 @@ function App() {
         </div><p className="disclaimer">Bu sürüm yerel arayüz demosudur. AI yanıtları ve dosya yükleme servisi bağlı değildir.</p></div>
       </section>
 
-      {previewOpen && <aside className={mobileView === "preview" ? "preview-panel mobile-preview-visible" : "preview-panel"} aria-label="Çıktı ve önizleme alanı">
-        <header className="preview-header"><div><div className="eyebrow">ÇIKTI ALANI</div><h2>{selectedOutput?.name ?? "Çalışma Alanı"}</h2></div><div className="preview-head-actions">
-          <div className="width-wrap"><button className="icon-button" aria-label="Panel genişliğini ayarla" onClick={() => setShowWidthControl(!showWidthControl)}><ChevronLeft size={16} /></button>{showWidthControl && <div className="width-popover"><label htmlFor="panel-width">Panel genişliği <strong>{previewWidth}%</strong></label><input id="panel-width" type="range" min="28" max="52" value={previewWidth} onChange={(e) => setPreviewWidth(Number(e.target.value))} /><span>Genişliği sürükleyerek ayarla</span></div>}</div>
-          <button className="icon-button desktop-only" aria-label="Paneli genişlet" onClick={() => setExpandedPreview(!expandedPreview)}><Maximize2 size={15} /></button>
-          <button className="icon-button" aria-label="Önizleme panelini kapat" onClick={() => { setPreviewOpen(false); setMobileView("chat"); }}><X size={16} /></button>
-        </div></header>
-        <div className="preview-tabs" role="tablist" aria-label="Çıktı sekmeleri">{(["Önizleme", "Dosyalar", "Kod"] as const).map((item) =>
+      <section className="workbench-panel" aria-label="Çalışma alanı ve test çıktıları">
+        <header className="workbench-toolbar">
+          <div className="workbench-tabs"><button className={activeWorkbenchTab === "giris.js" ? "workbench-tab active" : "workbench-tab"} onClick={() => setActiveWorkbenchTab("giris.js")}><Code2 size={14}/> giris.js <X size={13}/></button></div>
+          <div className="workbench-actions"><button title="Kodu kopyala" onClick={() => copyText("import { navigate } from './router';\n\nconst login = (email, password) => {\n  if (!email || !password) {\n    throw new Error('E-posta ve şifre gerekli.');\n  }\n  return navigate('/dashboard');\n};","workspace-code")}><FileText size={16}/></button><button title="Çalışma alanını genişlet" onClick={() => setNotice("Çalışma alanı genişletme görünümü hazır.")}><Maximize2 size={16}/></button><button title="Çıktıları indir" onClick={() => setNotice("Çıktı paketi, gerçek çalışma servisi bağlandığında oluşturulacak.")}><Download size={16}/></button></div>
+        </header>
+        <div className="editor-window">
+          <div className="editor-code"><div className="editor-line"><span>1</span><code><b>import</b> {"{ navigate }"} <b>from</b> <em>'./router'</em>;</code></div>
+            <div className="editor-line"><span>2</span><code></code></div>
+            <div className="editor-line"><span>3</span><code><b>const</b> <i>login</i> = (email, password) =&gt; {"{"}</code></div>
+            <div className="editor-line"><span>4</span><code>  <b>if</b> (!email || !password) {"{"}</code></div>
+            <div className="editor-line"><span>5</span><code>    <b>throw</b> <b>new</b> <i>Error</i>(<em>'E-posta ve şifre gerekli.'</em>);</code></div>
+            <div className="editor-line"><span>6</span><code>  {"}"}</code></div>
+            <div className="editor-line"><span>7</span><code>  <b>return</b> <i>navigate</i>(<em>'/dashboard'</em>);</code></div>
+            <div className="editor-line"><span>8</span><code>{"};"}</code></div>
+          </div>
+          <button className="editor-copy" onClick={() => copyText("import { navigate } from './router';\n\nconst login = (email, password) => {\n  if (!email || !password) {\n    throw new Error('E-posta ve şifre gerekli.');\n  }\n  return navigate('/dashboard');\n};","editor-copy") } aria-label="Kodu kopyala"><FileText size={17}/></button>
+        </div>
+        <div className="workbench-bottom">
+          <section className="terminal-card"><header><strong><CheckCircle2 size={17}/> Çalıştırma Çıktısı</strong><div><button onClick={() => setNotice("Terminal çıktısı temizlendi.")} title="Temizle"><Trash2 size={16}/></button><button title="Genişlet"><Maximize2 size={16}/></button></div></header>
+            <div className="terminal-body"><p>&gt; npm test</p>{testStatus === "running" ? <p className="terminal-running">Testler çalıştırılıyor...</p> : <><p className="terminal-pass">✓ Test çalıştırıldı.</p><p className="terminal-pass">✓ 3 test geçti.</p><p className="terminal-pass">✓ Hata bulunmadı.</p><p className="terminal-time">Süre: 1.24 sn</p></>}</div>
+            <button className="run-tests-button" onClick={runTests} disabled={testStatus === "running"}><FlaskConical size={14}/>{testStatus === "running" ? "Çalıştırılıyor" : "Testleri yeniden çalıştır"}</button>
+          </section>
+          <section className="outputs-card"><header><strong><FolderKanban size={17}/> Çıktılar</strong><button title="Genişlet"><Maximize2 size={16}/></button></header>
+            {[{name:"giris.js",meta:"Güncellendi",size:"4 KB",icon:"code"},{name:"test-raporu.html",meta:"Test raporu",size:"18 KB",icon:"doc"},{name:"proje.zip",meta:"Proje paketi",size:"2.4 MB",icon:"zip"}].map((f) => <div className="workspace-output-row" key={f.name}><span className={"output-file-icon "+f.icon}>{f.icon === "code" ? <Code2 size={17}/> : f.icon === "doc" ? <FileText size={17}/> : <Download size={17}/>}</span><strong>{f.name}</strong>{f.name === "giris.js" && <small>Güncellendi</small>}<span className="output-size">{f.size}</span><button title={f.name+" indir"} onClick={() => setNotice(f.name+" indirme işlemi gerçek dosya servisi bağlandığında etkinleşecek.")}><Download size={15}/></button></div>)}
+          </section>
+        </div>
+      </section>
+      {previewOpen && <aside className="project-tools-panel" aria-label="Proje araçları">
+        <header className="tools-panel-header"><strong>Proje Araçları</strong><button className="icon-button" aria-label="Sağ paneli kapat" onClick={() => setPreviewOpen(false)}><X size={16}/></button></header>
+        <div className="tools-panel-scroll">
+          <section className="tool-accordion">
+            <button className="tool-accordion-trigger" onClick={() => toggleTool("Proje Bilgisi")}><span><Info size={19}/>Proje Bilgisi</span><ChevronDown size={17}/></button>
+            {expandedTools.includes("Proje Bilgisi") && <div className="project-info-body"><p><span>Proje:</span><strong>{currentProject?.name ?? "Örnek Proje"}</strong></p><p><span>Tür:</span><strong>Web Uygulaması</strong></p><p><span>Durum:</span><b className="active-pill">Aktif</b></p></div>}
+          </section>
+          {[
+            {name:"Görevler",icon:CheckCircle2,detail:"3 aktif görev",status:"3"},
+            {name:"Ajan Görevleri",icon:Sparkles,detail:"Ajan koordinasyonu hazır",status:"ok"},
+            {name:"Testler",icon:FlaskConical,detail:"3 test geçti · 0 hata",status:testStatus === "passed" ? "ok" : "…"},
+            {name:"Sürüm Geçmişi",icon:History,detail:"Henüz kayıtlı sürüm yok",status:""},
+            {name:"Notlar",icon:StickyNote,detail:"Proje notları",status:""},
+            {name:"Ayarlar",icon:Settings2,detail:"Proje tercihleri",status:""}
+          ].map(({name,icon:Icon,detail,status}) => <section className="tool-accordion" key={name}>
+            <button className="tool-accordion-trigger" onClick={() => toggleTool(name)}><span><Icon size={19}/>{name}</span><span className="tool-trigger-right">{status === "ok" ? <CheckCircle2 className="tool-check" size={19}/> : status && status !== "…" ? <b className="task-count">{status}</b> : null}<ChevronRight size={17}/></span></button>
+            {expandedTools.includes(name) && <div className="tool-detail"><p>{detail}</p>{name === "Testler" && <><div className="test-result-line"><CheckCircle2 size={14}/> Giriş doğrulama testi <b>Geçti</b></div><div className="test-result-line"><CheckCircle2 size={14}/> Boş alan kontrolü <b>Geçti</b></div><div className="test-result-line"><CheckCircle2 size={14}/> Yönlendirme testi <b>Geçti</b></div><button className="tool-run-tests" onClick={runTests} disabled={testStatus === "running"}><FlaskConical size={14}/> Testleri çalıştır</button><small>Arayüz örnek verisi; gerçek test runner henüz bağlı değil.</small></>}</div>}
+          </section>)}
+        </div>
+        <div className="preview-tabs" role="tablist" aria-label="Çıktı sekmeleri" hidden>{(["Önizleme", "Dosyalar", "Kod"] as const).map((item) =>
           <button key={item} role="tab" aria-selected={previewTab === item} className={previewTab === item ? "preview-tab active" : "preview-tab"} onClick={() => setPreviewTab(item)}>{item === "Önizleme" ? <Globe2 size={14} /> : item === "Dosyalar" ? <FileText size={14} /> : <Code2 size={14} />}{item}</button>)}</div>
         {previewTab === "Önizleme" && <div className="preview-content">
           <div className="preview-toolbar"><div className="browser-dots"><i /><i /><i /></div><div className="address-bar"><Globe2 size={12} />{selectedOutput ? "sandbox://preview" : "Henüz önizleme yok"}</div><div className="toolbar-actions">
@@ -210,7 +256,7 @@ function App() {
           <div className="file-empty"><Code2 size={28} /><strong>Kod görüntüleyici</strong><span>Bir çıktı oluşturduğunda kaynak kod burada açılacak.</span><button onClick={createDemoOutput}><Plus size={14} /> Örnek kod oluştur</button></div>}</div>}
         <div className="preview-footer"><span><span className={`status-dot ${selectedOutput ? "" : "muted"}`} />{selectedOutput ? "Yerel çıktı hazır" : "Henüz çıktı oluşturulmadı"}</span><button aria-label="Çıktı seçenekleri" onClick={() => setNotice("Ek çıktı işlemleri sonraki sürümde etkinleştirilecek.")}><MoreHorizontal size={17} /></button></div>
       </aside>}
-      {!previewOpen && <button className="open-preview-tab" onClick={() => setPreviewOpen(true)}><PanelRightClose size={16} /> Çıktıları aç</button>}
+      {!previewOpen && <button className="open-preview-tab" onClick={() => setPreviewOpen(true)}><PanelRightClose size={16} /> Proje araçlarını aç</button>}
       {mobileView === "preview" && <div className="mobile-preview-back"><button onClick={() => setMobileView("chat")}><ChevronLeft size={16} /> Sohbete dön</button></div>}
       {showProjectForm && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowProjectForm(false); }}>
         <section className="modal" role="dialog" aria-modal="true" aria-labelledby="new-project-title"><button className="modal-close" onClick={() => setShowProjectForm(false)} aria-label="Kapat"><X size={17} /></button><div className="modal-icon"><FolderKanban size={19} /></div><h2 id="new-project-title">Yeni proje oluştur</h2><p>Proje bu tarayıcı oturumunda yerel olarak oluşturulur. Henüz kalıcı kayıt yapılmaz.</p><label htmlFor="project-name">Proje adı</label><input id="project-name" autoFocus value={projectName} onChange={(e) => setProjectName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") addProject(); }} placeholder="Örn. Müşteri portalı" /><div className="modal-actions"><button className="secondary-button" onClick={() => setShowProjectForm(false)}>Vazgeç</button><button className="primary-button" onClick={addProject} disabled={!projectName.trim()}>Proje oluştur</button></div></section>
