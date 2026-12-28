@@ -219,6 +219,8 @@ function App() {
     setProjectIds((items) => ({ ...items, [value]: data.id }));
     setProjects((old) => [...old, value]);
     setActiveProject(value);
+    setPreviewOpen(true);
+    setMobileOutputOpen(false);
     setProjectInput("");
     setShowProjectInput(false);
     addNotice("Proje hesabınıza kaydedildi.");
@@ -279,7 +281,7 @@ function App() {
           <div className="project-section-heading"><span>PROJELERİM</span><button className="new-project-btn" onClick={() => { setProjectInput(""); setShowProjectInput(true); }} aria-label="Yeni proje"><Plus size={17}/></button></div>
           {showProjectInput && <div className="project-create-row"><input autoFocus value={projectInput} onChange={(e) => setProjectInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") addProject(); if (e.key === "Escape") setShowProjectInput(false); }} placeholder="Proje adı..."/><button onClick={addProject} aria-label="Projeyi oluştur"><Check size={15}/></button></div>}
           <div className="project-list">{projects.filter((project) => !archivedProjects.includes(project)).sort((a, b) => Number(pinnedProjects.includes(b)) - Number(pinnedProjects.includes(a))).map((project) => <div key={project} className={"project-row " + (activeProject === project ? "selected" : "")}>
-            <button className={"project-item " + (activeProject === project ? "selected" : "")} onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); setOpenProjectMenu(null); }}><Folder size={16}/><span>{project}</span>{pinnedProjects.includes(project) && <span className="project-pin-mark" title="Sabitlendi">◆</span>}</button>
+            <button className={"project-item " + (activeProject === project ? "selected" : "")} onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); setPreviewOpen(true); setMobileOutputOpen(false); setOpenProjectMenu(null); }}><Folder size={16}/><span>{project}</span>{pinnedProjects.includes(project) && <span className="project-pin-mark" title="Sabitlendi">◆</span>}</button>
             <button className="project-more-btn" aria-label={project + " proje seçenekleri"} aria-expanded={openProjectMenu === project} onClick={(event) => { event.stopPropagation(); setOpenProjectMenu(openProjectMenu === project ? null : project); }}><MoreHorizontal size={18}/></button>
             {openProjectMenu === project && <div className="project-context-menu">
               <button onClick={() => togglePinProject(project)}>{pinnedProjects.includes(project) ? "Sabitlemeyi kaldır" : "Sabitle"}</button>
@@ -424,7 +426,7 @@ function App() {
         {outputTab === "Terminal" && <div className="terminal-panel"><div className="terminal-notice"><ShieldCheck size={16}/> Güvenli bağlantı durumu: Terminal servisi bağlı değil</div><div className="terminal-output">{terminalLines.map((line, i) => <div key={i}>{line}</div>)}</div><div className="terminal-input"><span>$</span><input value={terminalInput} onChange={(e) => setTerminalInput(e.target.value)} onKeyDown={(e) => {if(e.key==="Enter")runTerminalLine();}} placeholder="Komut girişi devre dışı"/><button onClick={runTerminalLine} aria-label="Komutu gönder"><Send size={15}/></button></div></div>}
       </aside>}
 
-      {!previewOpen && <button className="reopen-preview" onClick={() => setPreviewOpen(true)}><PanelRightClose size={17}/> Önizlemeyi aç</button>}
+      {!previewOpen && <button className="reopen-preview" onClick={() => setPreviewOpen(true)} aria-label="Önizleme panelini aç" title="Önizleme panelini aç"><PanelRightClose size={19}/></button>}
       {!previewOpen && null}
       <button className="mobile-output-trigger" onClick={() => {setPreviewOpen(true);setMobileOutputOpen(true);}}><Monitor size={17}/> Önizleme</button>
       {notice && <div className="toast" role="status">{notice}<button onClick={() => setNotice("")}><X size={14}/></button></div>}
