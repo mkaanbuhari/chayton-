@@ -581,6 +581,7 @@ function App() {
               <div className="computer-permissions-note"><ShieldCheck size={15}/> İzinler kapalıyken bu yetkiler verilmez. Gerçek bilgisayar erişimi, güvenli izin servisi bağlandığında etkinleşir.</div>
             </section>}
             <div className="composer-hint">Enter ile gönder · Shift + Enter ile yeni satır</div>
+            <div className="ai-disclaimer">CHAYTON bir yapay zekâdır ve hata yapabilir.</div>
           </div>
         </>}
 
