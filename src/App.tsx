@@ -77,7 +77,6 @@ function App() {
   }, []);
 
   useEffect(() => { if (authUser) void loadSkillFiles(); else setSkillFiles([]); }, [authUser?.id]);
-  useEffect(() => { if (authUser && activeNav === "Eklentiler") void refreshGithubConnection(); }, [authUser?.id, activeNav]);
   useEffect(() => { if (authUser && activeNav === "Kitaplık") void loadLibrary(); }, [authUser?.id, activeNav]);
 
   useEffect(() => {
@@ -167,6 +166,7 @@ function App() {
     if (error) addNotice("GitHub bağlantısı kaldırılamadı: " + error.message);
     else { setGithubConnected(false); addNotice("GitHub hesabının CHAYTON bağlantısı kaldırıldı."); }
   };
+  useEffect(() => { if (authUser && activeNav === "Eklentiler") void refreshGithubConnection(); }, [authUser?.id, activeNav]);
   const sendMessage = async () => {
     const value = draft.trim();
     if (!value) return;
