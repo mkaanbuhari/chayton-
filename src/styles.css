@@ -310,3 +310,6 @@
 .computer-permissions-note{display:flex;align-items:flex-start;gap:7px;margin-top:11px;color:#78849a;font-size:10px;line-height:1.45}
 .computer-permissions-note svg{flex-shrink:0;color:#2563eb}
 @media(max-width:560px){.computer-permissions-panel{width:100%;padding:12px}.computer-permissions-grid{grid-template-columns:1fr}.computer-permission-option{padding:9px 10px}}
+
+
+.ai-disclaimer{margin-top:6px;text-align:center;color:#9299a6;font-size:11px;line-height:1.45;}
