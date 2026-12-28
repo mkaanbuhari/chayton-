@@ -12,6 +12,7 @@ import {
 type Role = "pia" | "user";
 type Message = { id: string | number; role: Role; text: string; time: string };
 type StoredFile = { name: string; size: number };
+type SkillFile = { name: string; created_at?: string; metadata?: { size?: number } };
 type WorkTab = "Sohbet" | "Görevler" | "Dosyalar" | "Rapor";
 type OutputTab = "Önizleme" | "Kod" | "Dosyalar" | "Terminal";
 
@@ -49,6 +50,9 @@ function App() {
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [notice, setNotice] = useState("");
   const [files, setFiles] = useState<StoredFile[]>([]);
+  const [skillFiles, setSkillFiles] = useState<SkillFile[]>([]);
+  const [skillsLoading, setSkillsLoading] = useState(false);
+  const skillInput = useRef<HTMLInputElement>(null);
   const [html, setHtml] = useState<string | null>(null);
   const [terminalInput, setTerminalInput] = useState("");
   const [terminalLines, setTerminalLines] = useState<string[]>(["CHAYTON Terminal", "Güvenlik nedeniyle uzak terminal backend bağlantısı kurulana kadar devre dışıdır."]);
@@ -59,6 +63,8 @@ function App() {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setAuthUser(session?.user ? { id: session.user.id, email: session.user.email } : null));
     return () => listener.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => { if (authUser) void loadSkillFiles(); else setSkillFiles([]); }, [authUser?.id]);
 
   useEffect(() => {
     if (!supabase || !authUser) { setProjects([]); setProjectIds({}); setMessages([]); return; }
@@ -240,6 +246,41 @@ function App() {
     }
     addNotice(`${uploadedCount}/${selected.length} dosya başarıyla yüklendi.`);
   };
+  const loadSkillFiles = async () => {
+    if (!supabase || !authUser) return;
+    setSkillsLoading(true);
+    const { data, error } = await supabase.storage.from("project-files").list(`${authUser.id}/skills`, { limit: 100, sortBy: { column: "name", order: "asc" } });
+    setSkillsLoading(false);
+    if (error) { addNotice("Yetenek dosyaları yüklenemedi: " + error.message); return; }
+    setSkillFiles((data ?? []).filter((item) => item.name && !item.name.startsWith(".")).map((item) => ({ name: item.name, created_at: item.created_at, metadata: item.metadata as { size?: number } | undefined })));
+  };
+  const uploadSkillFiles = async (list: FileList | null) => {
+    if (!list || !supabase || !authUser) { if (list) addNotice("Yetenek dosyası yüklemek için giriş yapmalısınız."); return; }
+    const selected = Array.from(list);
+    let uploaded = 0;
+    for (const file of selected) {
+      if (!file.name.toLowerCase().endsWith(".md")) { addNotice(`${file.name}: Yalnızca .md Skill dosyaları kabul edilir.`); continue; }
+      const path = `${authUser.id}/skills/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const { error } = await supabase.storage.from("project-files").upload(path, file, { contentType: "text/markdown", upsert: false });
+      if (error) { addNotice(`${file.name} yüklenemedi: ${error.message}`); continue; }
+      uploaded++;
+    }
+    await loadSkillFiles();
+    addNotice(`${uploaded} / ${selected.length} Skill dosyası yüklendi.`);
+  };
+  const openSkillFile = async (name: string) => {
+    if (!supabase || !authUser) return;
+    const { data, error } = await supabase.storage.from("project-files").createSignedUrl(`${authUser.id}/skills/${name}`, 60);
+    if (error || !data?.signedUrl) { addNotice("Skill dosyası açılamadı: " + (error?.message ?? "Bağlantı oluşturulamadı")); return; }
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+  };
+  const deleteSkillFile = async (name: string) => {
+    if (!supabase || !authUser) return;
+    const { error } = await supabase.storage.from("project-files").remove([`${authUser.id}/skills/${name}`]);
+    if (error) { addNotice("Skill dosyası silinemedi: " + error.message); return; }
+    await loadSkillFiles();
+    addNotice("Skill dosyası silindi.");
+  };
   const fileRows = useMemo(() => files.map((file) => ({ name: file.name, size: Math.max(1, Math.round(file.size / 1024)) + " KB" })), [files]);
   const runTerminalLine = () => {
     if (!terminalInput.trim()) return;
@@ -274,7 +315,7 @@ function App() {
           <button className={"nav-link " + (activeNav === "Eklentiler" ? "active" : "")} onClick={() => setActiveNav("Eklentiler")}><Puzzle/>Eklentiler</button>
           {activeNav === "Eklentiler" && <div className="sub-nav"><button onClick={() => setActiveNav("Sektörel Eklentiler")}>Sektörel eklentiler</button></div>}
           <button className={"nav-link " + (activeNav === "Daha fazla" ? "active" : "")} onClick={() => setToolsOpen(!toolsOpen)}><MoreHorizontal/>Daha fazla{toolsOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
-          {toolsOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Beceriler")}>Beceriler</button><button onClick={() => setActiveNav("Görsel araçları")}>Görsel araçları</button><button onClick={() => setActiveNav("Geliştirici araçları")}>Geliştirici araçları</button></div>}
+          {toolsOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Yetenekler")}>Yetenekler</button><button onClick={() => setActiveNav("Görsel araçları")}>Görsel araçları</button><button onClick={() => setActiveNav("Geliştirici araçları")}>Geliştirici araçları</button></div>}
         </nav>
         <div className="project-section">
           <div className="project-section-heading"><span>YAKIN ZAMANLILAR</span></div>
@@ -324,7 +365,12 @@ function App() {
       {mobileNavOpen && <button className="mobile-scrim" onClick={() => setMobileNavOpen(false)} aria-label="Menüyü kapat"/>}
 
       <section className="conversation-panel">
-        {activeNav === "Sektörel Eklentiler" ? <div className="settings-view sector-view">
+        {activeNav === "Yetenekler" ? <div className="settings-view skills-view">
+          <div className="settings-heading"><span className="settings-eyebrow">CHAYTON SKILLS HUB</span><h1>Yetenekler</h1><p>CHAYTON’un görevlerde kullanabileceği Skill dosyalarını yönetin. Her Skill, yönergelerini içeren bir Markdown dosyasıdır.</p></div>
+          <div className="skills-toolbar"><div><strong>Skill dosyalarım</strong><span>.md formatı · Özel kullanıcı alanınız</span></div><button className="outline-btn" onClick={() => skillInput.current?.click()}><Plus size={16}/> Skill dosyası ekle</button><input ref={skillInput} type="file" accept=".md,text/markdown" multiple hidden onChange={(e) => { void uploadSkillFiles(e.target.files); e.currentTarget.value=""; }}/></div>
+          <div className="skills-guidance"><strong>Skill dosyası nasıl hazırlanır?</strong><p>Her dosyada Skill’in adı, açıklaması, kullanım yönergeleri ve gerekiyorsa örnekler bulunmalıdır. Önerilen dosya adı: <code>SKILL.md</code>.</p></div>
+          {skillsLoading ? <div className="empty-state">Yetenek dosyaları yükleniyor…</div> : skillFiles.length ? <div className="skills-list">{skillFiles.map((file) => <div className="skill-file-row" key={file.name}><div className="skill-file-icon"><FileText size={19}/></div><div className="skill-file-info"><strong>{file.name}</strong><small>{file.metadata?.size ? Math.max(1, Math.round(file.metadata.size / 1024)) + " KB" : "Markdown Skill dosyası"}</small></div><button className="icon-btn" onClick={() => void openSkillFile(file.name)} title="Dosyayı aç"><Download size={17}/></button><button className="icon-btn" onClick={() => void deleteSkillFile(file.name)} title="Dosyayı sil"><X size={17}/></button></div>)}</div> : <div className="empty-state skills-empty"><FileText size={30}/><strong>Henüz Skill dosyanız yok</strong><p>İlk .md dosyanızı ekleyerek kişisel yetenek kütüphanenizi oluşturmaya başlayın.</p><button className="outline-btn" onClick={() => skillInput.current?.click()}><Plus size={15}/> Skill dosyası ekle</button></div>}
+        </div> : activeNav === "Sektörel Eklentiler" ? <div className="settings-view sector-view">
           <div className="settings-heading"><span className="settings-eyebrow">CHAYTON EKLENTİ MARKETİ</span><h1>Sektörel eklentiler</h1><p>İşletmenizin sektörüne özel araçları ve çalışma akışlarını tek yerde keşfedin.</p></div>
           <div className="sector-grid">
             {[
