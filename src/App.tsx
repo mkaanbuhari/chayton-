@@ -376,7 +376,7 @@ function App() {
           <button className="mobile-close icon-btn" onClick={() => setMobileNavOpen(false)} aria-label="Menüyü kapat"><X size={18}/></button>
         </div>
         <nav className="primary-nav">
-          <button className="nav-link nav-new-chat" onClick={() => { setActiveNav("Çalışma Alanı"); setWorkTab("Sohbet"); setDraft(""); setMobileNavOpen(false); setComputerPermissionsOpen(false); setProjectSettingsFor(null); setOpenProjectMenu(null); setPreviewOpen(false); setMobileOutputOpen(false); if (!activeProject) setShowProjectInput(true); }}><Plus/>Yeni sohbet</button>
+          <button className="nav-link nav-new-chat" onClick={() => { setActiveNav("Çalışma Alanı"); setWorkTab("Sohbet"); setActiveProject(""); setMessages([]); setFiles([]); setDraft(""); setProjectInput(""); setShowProjectInput(true); setMobileNavOpen(false); setComputerPermissionsOpen(false); setProjectSettingsFor(null); setOpenProjectMenu(null); setPreviewOpen(false); setMobileOutputOpen(false); }}><Plus/>Yeni sohbet</button>
           <button className="nav-link" onClick={() => setLibraryOpen(!libraryOpen)}><Library/><span>Kütüphane</span>{libraryOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
           {libraryOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Kitaplık")}>Kitaplık</button><button onClick={() => setActiveNav("Dosyalar")}>Dosyalarım</button><button onClick={() => setActiveNav("Şablonlar")}>Şablonlar</button></div>}
           <button className={"nav-link " + (activeNav === "Eklentiler" ? "active" : "")} onClick={() => setActiveNav("Eklentiler")}><Puzzle/>Eklentiler</button>
