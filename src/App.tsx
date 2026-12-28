@@ -66,8 +66,6 @@ function App() {
   const libraryInput = useRef<HTMLInputElement>(null);
   const skillInput = useRef<HTMLInputElement>(null);
   const [html, setHtml] = useState<string | null>(null);
-  const [terminalInput, setTerminalInput] = useState("");
-  const [terminalLines, setTerminalLines] = useState<string[]>(["CHAYTON Terminal", "Güvenlik nedeniyle uzak terminal backend bağlantısı kurulana kadar devre dışıdır."]);
 
   useEffect(() => {
     if (!supabase) { setAuthLoading(false); return; }
@@ -358,12 +356,6 @@ function App() {
     addNotice("Dosya Kitaplık'tan silindi.");
   };
   const fileRows = useMemo(() => files.map((file) => ({ name: file.name, size: Math.max(1, Math.round(file.size / 1024)) + " KB" })), [files]);
-  const runTerminalLine = () => {
-    if (!terminalInput.trim()) return;
-    setTerminalLines((old) => [...old, "$ " + terminalInput, "Terminal servisi bağlı olmadığı için komut çalıştırılmadı."]);
-    setTerminalInput("");
-  };
-
   const workTabs: { label: WorkTab; icon: typeof MessageSquare }[] = [
     { label: "Sohbet", icon: MessageSquare }, { label: "Görevler", icon: ClipboardList },
     { label: "Dosyalar", icon: FileText }, { label: "Rapor", icon: BarChart3 }
