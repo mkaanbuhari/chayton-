@@ -23,3 +23,33 @@
 @media(max-width:760px){.app-shell{display:grid;grid-template-columns:minmax(0,1fr);height:100dvh;min-height:540px}.sidebar{display:none;position:fixed;left:0;top:0;bottom:0;width:min(290px,86vw);height:100dvh;box-shadow:12px 0 35px #10234722}.sidebar.mobile-open{display:flex}.mobile-only{display:grid}.desktop-only{display:none}.mobile-scrim{display:block;position:fixed;inset:0;border:0;background:#0c1c3566;z-index:15}.chat-panel{height:100%;border:0;grid-row:1}.chat-header{height:68px;padding:0 14px}.chat-header h1{font-size:14px}.eyebrow{font-size:8px}.chat-title-wrap{gap:7px}.menu-trigger{margin-left:-5px}.project-status{display:none}.preview-panel{display:none}.preview-panel.mobile-preview-visible{display:flex;position:fixed;inset:0;z-index:25;width:100%;height:100dvh}.mobile-view-hidden{display:none}.mobile-preview-back{display:block;position:fixed;z-index:35;top:11px;right:12px}.mobile-preview-back button{height:30px;padding:0 9px;border:1px solid #e3e9f2;border-radius:7px;background:#fff;color:#58739a;display:flex;align-items:center;gap:4px;font-size:10px}.mobile-preview-visible .preview-header{padding-right:126px}.conversation{padding:22px 14px}.message-row{max-width:98%}.composer-wrap{padding:10px 11px 13px}.disclaimer{font-size:8px}.open-preview-tab{display:none}.preview-content{padding:11px}.preview-expanded{grid-template-columns:minmax(0,1fr)!important}.preview-expanded .sidebar{display:flex}.preview-hidden{grid-template-columns:minmax(0,1fr)!important}}
 @media(max-width:420px){.message-bubble{font-size:11px;padding:10px 11px}.message-row{gap:7px}.message-avatar,.user-message-avatar{width:26px;height:26px}.composer-tools span{font-size:8px}.preview-header h2{max-width:150px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* CHAYTON AI Workspace visual reference — blue header, cool-white panels */
+:root{--navy:#073b83;--blue:#0865f7;--muted:#697895;--line:#dbe3f2;--surface:#fff;--canvas:#f5f7fd;background:#f5f7fd;color:#101d37}
+.app-shell{grid-template-rows:72px minmax(0,1fr);background:#f4f6fd}
+.global-header{grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:linear-gradient(105deg,#073477 0%,#06418f 52%,#06316d 100%);color:#fff;position:relative;z-index:30;overflow:hidden}
+.global-header:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,transparent 53%,#1686ff20 62%,transparent 72%)}
+.global-brand,.global-header-actions{position:relative;z-index:1;display:flex;align-items:center}
+.global-brand{gap:12px}.global-brand-mark{width:42px;height:42px;display:grid;place-items:center;color:#e9f4ff}.global-brand strong{font:800 25px 'Manrope',sans-serif;letter-spacing:.2px;color:#fff}.global-brand i{height:27px;width:1px;background:#b9d6ff77;margin:0 10px}.global-brand>span:last-child{font-size:14px;font-weight:600;color:#f1f6ff}
+.global-header-actions{gap:17px}.global-header-icon{width:31px;height:34px;display:grid;place-items:center;border:0;background:transparent;color:#f5f8ff;position:relative}.notification-button>span{position:absolute;width:7px;height:7px;border-radius:50%;background:#ff3f55;right:3px;top:4px;border:1px solid #073477}
+.global-user{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:#fff;padding:0 2px 0 5px}.global-user>span{width:39px;height:39px;border-radius:50%;background:#fff;color:#163c78;display:grid;place-items:center;font-weight:800;font-size:12px}
+.sidebar{grid-row:2;background:#f5f7ff;border-right:1px solid #dce4f3;padding:18px 13px 13px}.sidebar .brand,.sidebar .workspace-switch,.sidebar .side-search{display:none}
+.chat-panel{grid-row:2;background:#fff;border-right:1px solid #dce4f3}
+.chat-header{background:#fff;border-bottom:1px solid #e3e9f4}
+.preview-panel{grid-row:2;background:#fff}
+.nav-item{color:#192b4a;font-size:13px;height:40px}.nav-item svg{color:#075ce0}.nav-item.active{background:#dce9ff;color:#0757d7}.nav-item.active svg{color:#075ce0}
+.section-trigger{color:#52617d;font-size:10px}.project-item{height:37px;color:#142747}.project-item.selected{background:#cfe0ff;color:#082d68}.project-dot{width:8px;height:8px}.project-add{height:39px;background:#0865f7;color:#fff;border-radius:9px;justify-content:center;margin:8px 0;font-size:12px;font-weight:700}.project-add:hover{background:#0755d4;color:#fff}
+.nav-divider{background:#dbe3f2}.profile{border-top-color:#dbe3f2}
+.message-avatar{width:34px;height:34px;border-radius:50%;background:#dceeff;color:#0865f7}.user-message-avatar{background:#e3e9f5;color:#244b83}
+.message-bubble{font-size:13px;line-height:1.58;padding:13px 15px;border-radius:15px}
+.pia-bubble{background:#f0f3fa;border:1px solid #edf0f7;color:#14213c;box-shadow:none;border-top-left-radius:5px}
+.user-bubble{background:#d6e6ff;color:#073a87;border-radius:15px 5px 15px 15px}
+.message-meta{color:#253a5d;font-size:10px}.message-meta time{color:#8290a8}
+.composer-wrap{padding:12px 18px 15px}.composer{border:1px solid #dce5f3;border-radius:24px;box-shadow:0 3px 14px #183d7810;padding:11px 13px 9px}.composer textarea{font-size:13px;min-height:40px}.composer-tools button{border-radius:50%;width:31px;height:31px}.send-button{width:40px;height:40px;border-radius:50%;background:#0865f7}
+.preview-header{background:#fff}.preview-tabs{border-bottom-color:#dfe6f2}.preview-tab.active{color:#075fe9;border-bottom-color:#0865f7}
+.preview-toolbar,.device-toolbar{border-color:#dfe6f2}.preview-canvas{border-color:#dfe6f2;background:#f7f9fd}
+.open-preview-tab{background:#fff;border-color:#d6e1f2;color:#075bdc}
+.modal-icon{background:#e2edff;color:#075fe9}.primary-button{background:#0865f7;border-color:#0865f7}
+@media(max-width:1150px){.global-header{padding:0 18px}.global-brand strong{font-size:22px}}
+@media(max-width:760px){.app-shell{grid-template-rows:62px minmax(0,1fr)}.global-header{padding:0 12px}.global-brand{gap:7px}.global-brand-mark{width:32px}.global-brand-mark svg{width:27px}.global-brand strong{font-size:19px}.global-brand i{height:22px;margin:0 3px}.global-brand>span:last-child{font-size:10px}.global-header-actions{gap:7px}.global-user>span{width:32px;height:32px}.sidebar{grid-row:auto}.chat-panel{grid-row:2}.preview-panel{grid-row:auto}}
+@media(max-width:420px){.global-brand>span:last-child{display:none}.global-brand i{display:none}.global-header-actions{gap:5px}}
