@@ -170,13 +170,36 @@ function App() {
   const sendMessage = async () => {
     const value = draft.trim();
     if (!value) return;
+    if (!supabase || !authUser) { addNotice("Mesaj göndermek için CHAYTON hesabınıza giriş yapın."); return; }
+    let targetProject = activeProject;
+    let targetProjectId = projectIds[targetProject];
+    if (!targetProjectId) {
+      const baseName = value.replace(/\\s+/g, " ").trim().slice(0, 42) || "Yeni sohbet";
+      let generatedName = baseName;
+      let suffix = 2;
+      const existingNames = new Set([...projects, ...archivedProjects].map((name) => name.toLocaleLowerCase("tr-TR")));
+      while (existingNames.has(generatedName.toLocaleLowerCase("tr-TR"))) {
+        generatedName = `${baseName.slice(0, 36)} (${suffix++})`;
+      }
+      const { data: project, error: projectError } = await supabase.from("user_projects")
+        .insert({ user_id: authUser.id, name: generatedName, status: "active" })
+        .select("id").single();
+      if (projectError || !project) { addNotice("Sohbet oluşturulamadı: " + (projectError?.message ?? "Bilinmeyen hata")); return; }
+      targetProject = generatedName;
+      targetProjectId = project.id;
+      setProjectIds((items) => ({ ...items, [generatedName]: project.id }));
+      setProjects((items) => [...items, generatedName]);
+      setActiveProject(generatedName);
+      setPreviewOpen(true);
+    }
     const now = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-    if (!supabase || !authUser || !activeProject || !projectIds[activeProject]) { addNotice("Önce bir proje oluşturun veya seçin."); return; }
-    const { data, error } = await supabase.from("project_messages").insert({ project_id: projectIds[activeProject], user_id: authUser.id, role: "user", content: value }).select("id,created_at").single();
+    const { data, error } = await supabase.from("project_messages")
+      .insert({ project_id: targetProjectId, user_id: authUser.id, role: "user", content: value })
+      .select("id,created_at").single();
     if (error) { addNotice("Mesaj kaydedilemedi: " + error.message); return; }
     setMessages((old) => [...old, { id: data.id, role: "user", text: value, time: new Date(data.created_at).toLocaleTimeString("tr-TR", {hour:"2-digit",minute:"2-digit"}) }]);
     setDraft("");
-    addNotice("Mesaj güvenli şekilde proje geçmişine kaydedildi. Asistan yanıt motoru henüz bağlı değil.");
+    addNotice("Sohbet otomatik oluşturuldu ve mesajınız kaydedildi.");
   };
   const projectLink = (name: string) => {
     const url = new URL(window.location.href);
@@ -406,7 +429,7 @@ function App() {
           <button className="mobile-close icon-btn" onClick={() => setMobileNavOpen(false)} aria-label="Menüyü kapat"><X size={18}/></button>
         </div>
         <nav className="primary-nav">
-          <button className="nav-link nav-new-chat" onClick={() => { setActiveNav("Çalışma Alanı"); setWorkTab("Sohbet"); setActiveProject(""); setMessages([]); setFiles([]); setDraft(""); setProjectInput(""); setShowProjectInput(true); setMobileNavOpen(false); setComputerPermissionsOpen(false); setProjectSettingsFor(null); setOpenProjectMenu(null); setPreviewOpen(false); setMobileOutputOpen(false); }}><Plus/>Yeni sohbet</button>
+          <button className="nav-link nav-new-chat" onClick={() => { setActiveNav("Çalışma Alanı"); setWorkTab("Sohbet"); setActiveProject(""); setMessages([]); setFiles([]); setDraft(""); setProjectInput(""); setShowProjectInput(false); setMobileNavOpen(false); setComputerPermissionsOpen(false); setProjectSettingsFor(null); setOpenProjectMenu(null); setPreviewOpen(false); setMobileOutputOpen(false); }}><Plus/>Yeni sohbet</button>
           <button className="nav-link" onClick={() => setLibraryOpen(!libraryOpen)}><Library/><span>Kütüphane</span>{libraryOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
           {libraryOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Kitaplık")}>Kitaplık</button><button onClick={() => setActiveNav("Dosyalar")}>Dosyalarım</button><button onClick={() => setActiveNav("Şablonlar")}>Şablonlar</button></div>}
           <button className={"nav-link " + (activeNav === "Eklentiler" ? "active" : "")} onClick={() => setActiveNav("Eklentiler")}><Puzzle/>Eklentiler</button>
@@ -416,7 +439,7 @@ function App() {
         </nav>
         <div className="project-section">
           <div className="project-section-heading"><span>YAKIN ZAMANLILAR</span></div>
-          {showProjectInput && <div className="project-create-row"><input autoFocus value={projectInput} onChange={(e) => setProjectInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") addProject(); if (e.key === "Escape") setShowProjectInput(false); }} placeholder="Proje adı..."/><button onClick={addProject} aria-label="Projeyi oluştur"><Check size={15}/></button></div>}
+          
           <div className="project-list">{projects.filter((project) => !archivedProjects.includes(project)).sort((a, b) => Number(pinnedProjects.includes(b)) - Number(pinnedProjects.includes(a))).map((project) => <div key={project} className={"project-row " + (activeProject === project ? "selected" : "")}>
             <button className={"project-item " + (activeProject === project ? "selected" : "")} onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); setPreviewOpen(true); setMobileOutputOpen(false); setOpenProjectMenu(null); }}><Folder size={16}/><span>{project}</span>{pinnedProjects.includes(project) && <span className="project-pin-mark" title="Sabitlendi">◆</span>}</button>
             <button className="project-more-btn" aria-label={project + " proje ayarları"} title="Proje ayarları" onClick={(event) => { event.stopPropagation(); setProjectSettingsFor(project); setOpenProjectMenu(null); }}><MoreHorizontal size={18}/></button>
