@@ -442,7 +442,7 @@ function App() {
           <div className="project-section-heading"><span>YAKIN ZAMANLILAR</span></div>
           
           <div className="project-list">{projects.filter((project) => !archivedProjects.includes(project)).sort((a, b) => Number(pinnedProjects.includes(b)) - Number(pinnedProjects.includes(a))).map((project) => <div key={project} className={"project-row " + (activeProject === project ? "selected" : "")}>
-            <button className={"project-item " + (activeProject === project ? "selected" : "")} onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); setPreviewOpen(true); setMobileOutputOpen(false); setOpenProjectMenu(null); }}><Folder size={16}/><span>{project}</span>{pinnedProjects.includes(project) && <span className="project-pin-mark" title="Sabitlendi">◆</span>}</button>
+            <button className={"project-item " + (activeProject === project ? "selected" : "")} onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); setPreviewOpen(false); setMobileOutputOpen(false); setOpenProjectMenu(null); }}><Folder size={16}/><span>{project}</span>{pinnedProjects.includes(project) && <span className="project-pin-mark" title="Sabitlendi">◆</span>}</button>
             <button className="project-more-btn" aria-label={project + " proje ayarları"} title="Proje ayarları" onClick={(event) => { event.stopPropagation(); setProjectSettingsFor(project); setOpenProjectMenu(null); }}><MoreHorizontal size={18}/></button>
           </div>)}</div>
           {archivedProjects.length > 0 && <div className="archived-projects">
