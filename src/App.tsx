@@ -17,8 +17,6 @@ type LibraryFile = { name: string; path: string; size: number; updatedAt?: strin
 type WorkTab = "Sohbet" | "Görevler" | "Dosyalar" | "Rapor";
 type OutputTab = "Önizleme" | "Kod" | "Dosyalar" | "Terminal";
 
-const starterHtml = '<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;padding:28px;background:#f6f8fc;color:#17233d;font:14px Inter,Arial,sans-serif}.app{max-width:760px;margin:auto}.side{position:absolute;left:0;top:0;bottom:0;width:130px;background:#071b43;color:white;padding:24px 14px}.main{margin-left:150px}h1{font-size:26px;margin:8px 0}p{color:#69758d}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:24px 0}.card{background:white;border:1px solid #e7ebf3;border-radius:12px;padding:16px}.num{font-size:23px;font-weight:800;margin-top:10px}.chart{height:150px;display:flex;align-items:end;gap:12px;padding:20px}.bar{flex:1;background:#2d6de8;border-radius:5px 5px 0 0}.bar:nth-child(1){height:30%}.bar:nth-child(2){height:52%}.bar:nth-child(3){height:43%}.bar:nth-child(4){height:72%}.bar:nth-child(5){height:65%}.bar:nth-child(6){height:92%}@media(max-width:560px){.side{display:none}.main{margin:0}.stats{grid-template-columns:repeat(2,1fr)}}</style></head><body><div class="app"><div class="main"><small>GENEL BAKIŞ</small><h1>Hoş geldiniz! 👋</h1><p>Projelerinizi, görevlerinizi ve ekibinizi tek yerden yönetin.</p><div class="stats"><div class="card">Projeler<div class="num">12</div></div><div class="card">Görevler<div class="num">86</div></div><div class="card">Ekip<div class="num">8</div></div><div class="card">İlerleme<div class="num">%74</div></div></div><div class="card"><b>Proje ilerlemesi</b><div class="chart"><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i></div></div></div></div></body></html>';
-
 function App() {
   const [activeNav, setActiveNav] = useState("Çalışma Alanı");
   const [workTab, setWorkTab] = useState<WorkTab>("Sohbet");
@@ -481,7 +479,7 @@ function App() {
 
         {workTab === "Sohbet" && <>
           <div className="chat-stream">
-            <div className="date-label">BUGÜN, 12:10</div>
+            <div className="date-label">{new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}</div>
             {messages.map((message) => message.role === "user" ? (
               <div className="chat-message user-message" key={message.id}>
                 <div className="message-time">{message.time}</div>
@@ -493,15 +491,7 @@ function App() {
                 <div className="pia-avatar"><Bird size={23}/></div>
                 <div className="pia-message-body">
                   <div className="pia-heading"><strong>CHAYTON</strong><time>{message.time}</time></div>
-                  <div className="pia-bubble">
-                    <p>{message.text}</p>
-                    <div className="work-status-card">
-                      <div className="status-row"><Check className="complete-icon"/>Arayüz bileşenleri yerleştirildi</div>
-                      <div className="status-row"><Check className="complete-icon"/>Üç panelli yerleşim hazırlandı</div>
-                      <div className="status-row"><span className="pending-ring"/>Asistan ve backend bağlantısı bekleniyor</div>
-                    </div>
-                  </div>
-                  <div className="activity-card"><span className="activity-icon"><Code2/></span><span><strong>Workspace arayüzü hazır</strong><small>Asistan, görev ve proje servisleri henüz bağlanmadı.</small></span></div>
+                  <div className="pia-bubble"><p>{message.text}</p></div>
                 </div>
               </div>
             ))}
@@ -547,7 +537,7 @@ function App() {
           <button className="icon-btn expand-btn" onClick={() => { if (mobileOutputOpen) setMobileOutputOpen(false); else setPreviewOpen(false); }} aria-label="Önizleme panelini kapat"><X size={18}/></button>
         </header>
         {outputTab === "Önizleme" && <div className="preview-area">
-          <div className="preview-address"><span className="online-dot"/><strong>Canlı Önizleme</strong><div className="url-field">http://localhost:5173</div><button className="icon-btn" onClick={() => addNotice("Bu örnek arayüzde gerçek geliştirme sunucusu bağlı değil.")} aria-label="Önizleme adresini aç"><Maximize2 size={17}/></button></div>
+          <div className="preview-address"><strong>Proje önizlemesi</strong><div className="url-field">Çalıştırma bağlantısı bekleniyor</div></div>
           <div className={"browser-frame " + device}>
             {html ? <iframe title="Proje önizlemesi" sandbox="allow-forms" srcDoc={html}/> : <div className="empty-state"><Monitor/><strong>Önizleme bekleniyor</strong><p>Henüz gösterilecek bir proje çıktısı yok.</p></div>}
           </div>
@@ -558,7 +548,7 @@ function App() {
         </div>}
         {outputTab === "Kod" && <div className="output-content"><div className="output-content-title"><Code2/><strong>Kaynak kod</strong></div><pre className="code-preview">{html || "Henüz görüntülenecek kaynak kod yok."}</pre></div>}
         {outputTab === "Dosyalar" && <div className="output-content"><div className="output-content-title"><Folder/><strong>Proje dosyaları</strong><button className="outline-btn small" onClick={() => fileInput.current?.click()}><Plus size={14}/> Ekle</button></div>{fileRows.map((file) => <div className="simple-file" key={file.name}><FileText/><strong>{file.name}</strong><small>{file.size}</small></div>)}{!fileRows.length && <div className="empty-state"><FolderOpen/><strong>Dosya listesi boş</strong><p>Henüz dosya seçilmedi.</p></div>}</div>}
-        {outputTab === "Terminal" && <div className="terminal-panel"><div className="terminal-notice"><ShieldCheck size={16}/> Güvenli bağlantı durumu: Terminal servisi bağlı değil</div><div className="terminal-output">{terminalLines.map((line, i) => <div key={i}>{line}</div>)}</div><div className="terminal-input"><span>$</span><input value={terminalInput} onChange={(e) => setTerminalInput(e.target.value)} onKeyDown={(e) => {if(e.key==="Enter")runTerminalLine();}} placeholder="Komut girişi devre dışı"/><button onClick={runTerminalLine} aria-label="Komutu gönder"><Send size={15}/></button></div></div>}
+        {outputTab === "Terminal" && <div className="terminal-panel"><div className="empty-state"><Terminal/><strong>Terminal bağlantısı hazır değil</strong><p>Yerel çalışma ajanı bağlandığında komut satırı burada etkinleşecek.</p></div></div>}
       </aside>}
 
       {!previewOpen && <button className="reopen-preview" onClick={() => setPreviewOpen(true)} aria-label="Önizleme panelini aç" title="Önizleme panelini aç"><PanelRightClose size={19}/></button>}
