@@ -228,33 +228,6 @@ function App() {
             {expandedTools.includes(name) && <div className="tool-detail"><p>{detail}</p>{name === "Testler" && <><div className="test-result-line"><CheckCircle2 size={14}/> Giriş doğrulama testi <b>Geçti</b></div><div className="test-result-line"><CheckCircle2 size={14}/> Boş alan kontrolü <b>Geçti</b></div><div className="test-result-line"><CheckCircle2 size={14}/> Yönlendirme testi <b>Geçti</b></div><button className="tool-run-tests" onClick={runTests} disabled={testStatus === "running"}><FlaskConical size={14}/> Testleri çalıştır</button><small>Arayüz örnek verisi; gerçek test runner henüz bağlı değil.</small></>}</div>}
           </section>)}
         </div>
-        <div className="preview-tabs" role="tablist" aria-label="Çıktı sekmeleri" hidden>{(["Önizleme", "Dosyalar", "Kod"] as const).map((item) =>
-          <button key={item} role="tab" aria-selected={previewTab === item} className={previewTab === item ? "preview-tab active" : "preview-tab"} onClick={() => setPreviewTab(item)}>{item === "Önizleme" ? <Globe2 size={14} /> : item === "Dosyalar" ? <FileText size={14} /> : <Code2 size={14} />}{item}</button>)}</div>
-        {previewTab === "Önizleme" && <div className="preview-content">
-          <div className="preview-toolbar"><div className="browser-dots"><i /><i /><i /></div><div className="address-bar"><Globe2 size={12} />{selectedOutput ? "sandbox://preview" : "Henüz önizleme yok"}</div><div className="toolbar-actions">
-            <button title="Yakınlaştır" aria-label="Yakınlaştır" onClick={() => setZoom((z) => Math.min(150, z + 10))}><ZoomIn size={14} /></button><button title="Uzaklaştır" aria-label="Uzaklaştır" onClick={() => setZoom((z) => Math.max(70, z - 10))}><ZoomOut size={14} /></button><button title="Yenile" aria-label="Önizlemeyi yenile" onClick={() => setNotice("Önizleme durumu yenilendi.")}><RefreshCw size={13} /></button><button title="İndir" aria-label="Çıktıyı indir" disabled={!selectedOutput} onClick={() => selectedOutput && downloadFile(selectedOutput)}><Download size={14} /></button>
-          </div></div>
-          <div className="device-toolbar"><div className="device-switch" aria-label="Cihaz önizleme boyutu">{(["desktop", "tablet", "mobile"] as const).map((item) =>
-            <button key={item} className={device === item ? "selected" : ""} onClick={() => setDevice(item)} aria-label={item === "desktop" ? "Masaüstü görünümü" : item === "tablet" ? "Tablet görünümü" : "Mobil görünümü"}>{item === "desktop" ? <span className="device-desktop" /> : item === "tablet" ? <span className="device-tablet" /> : <span className="device-mobile" />}</button>)}</div><span>{zoom}% · {device === "desktop" ? "Masaüstü" : device === "tablet" ? "Tablet" : "Mobil"}</span></div>
-          <div className={`preview-canvas ${device}`}>
-            {selectedOutput?.name.endsWith(".html") ? <iframe title="Üretilen HTML önizlemesi" sandbox="allow-forms" srcDoc={selectedOutput.content} style={{ transform: `scale(${zoom / 100})`, transformOrigin: "top left" }} /> :
-              selectedOutput ? <div className="unsupported-preview"><FileText size={26} /><strong>{selectedOutput.name}</strong><span>Bu dosya türü için görsel önizleme henüz desteklenmiyor.</span></div> :
-                <div className="empty-preview"><div className="empty-illustration"><div className="illustration-window"><div /><div /><div /><span><Code2 size={27} /></span></div><div className="illustration-spark"><Sparkles size={17} /></div></div>
-                  <h3>Üretimin burada hayat bulur.</h3><p>CHAYTON bir web sitesi, arayüz veya uygulama oluşturduğunda güvenli önizlemesi burada görüntülenecek.</p>
-                  <div className="preview-capabilities"><span><Globe2 size={13} /> Canlı web önizleme</span><span><FileImage size={13} /> Görsel çıktılar</span></div>
-                  <button className="demo-output-button" onClick={createDemoOutput}><Plus size={14} /> Örnek önizleme oluştur</button>
-                </div>}
-          </div>
-        </div>}
-        {previewTab === "Dosyalar" && <div className="file-list-panel"><div className="file-list-heading"><div><strong>Proje dosyaları</strong><span>{files.length} öğe · yerel oturum</span></div><button onClick={() => fileInputRef.current?.click()}><UploadCloud size={14} /> Ekle</button></div>
-          {files.length ? files.map((file) => <div className={selectedFile === file.id ? "file-row selected" : "file-row"} key={file.id}>
-            <button className="file-main" onClick={() => { setSelectedFile(file.id); setPreviewTab(file.name.endsWith(".html") ? "Önizleme" : "Kod"); }}><span className="file-icon"><FileText size={16} /></span><span><strong>{file.name}</strong><small>{file.type} · {file.size}</small></span></button>
-            <button className="file-delete" aria-label={`${file.name} dosyasını kaldır`} onClick={() => { setFiles((items) => items.filter((f) => f.id !== file.id)); if (selectedFile === file.id) setSelectedFile(null); }}><Trash2 size={14} /></button>
-          </div>) : <div className="file-empty"><FolderKanban size={28} /><strong>Henüz dosya yok</strong><span>Eklenen dosyalar bu oturumda listelenir.</span><button onClick={() => fileInputRef.current?.click()}><Plus size={14} /> Dosya ekle</button></div>}
-        </div>}
-        {previewTab === "Kod" && <div className="code-panel">{selectedOutput ? <><div className="code-heading"><span>{selectedOutput.name}</span><button onClick={() => copyText(selectedOutput.content, "code")}>{copiedId === "code" ? "Kopyalandı" : "Kodu kopyala"}</button></div><pre><code>{selectedOutput.content || "Bu dosyanın metin içeriği yerel tarayıcı oturumunda okunmuyor."}</code></pre></> :
-          <div className="file-empty"><Code2 size={28} /><strong>Kod görüntüleyici</strong><span>Bir çıktı oluşturduğunda kaynak kod burada açılacak.</span><button onClick={createDemoOutput}><Plus size={14} /> Örnek kod oluştur</button></div>}</div>}
-        <div className="preview-footer"><span><span className={`status-dot ${selectedOutput ? "" : "muted"}`} />{selectedOutput ? "Yerel çıktı hazır" : "Henüz çıktı oluşturulmadı"}</span><button aria-label="Çıktı seçenekleri" onClick={() => setNotice("Ek çıktı işlemleri sonraki sürümde etkinleştirilecek.")}><MoreHorizontal size={17} /></button></div>
       </aside>}
       {!previewOpen && <button className="open-preview-tab" onClick={() => setPreviewOpen(true)}><PanelRightClose size={16} /> Proje araçlarını aç</button>}
       {mobileView === "preview" && <div className="mobile-preview-back"><button onClick={() => setMobileView("chat")}><ChevronLeft size={16} /> Sohbete dön</button></div>}
