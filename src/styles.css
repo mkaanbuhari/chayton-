@@ -135,3 +135,85 @@
 /* Icon-only control for reopening the right preview panel */
 .reopen-preview{width:40px;height:40px;justify-content:center;padding:0;border-radius:11px;box-shadow:0 4px 14px #19376312}
 .reopen-preview:hover{background:#edf3ff;border-color:#b9cdf5}
+
+
+/* CHAYTON workspace — ChatGPT-inspired full-height layout */
+:root{--line:#e5e5e5;--surface:#fff;--blue:#2563eb;--blue-soft:#eaf2ff}
+.workspace{height:100dvh;min-height:560px;padding:0;gap:0;grid-template-columns:280px minmax(420px,1fr) minmax(390px,38%);background:#fff}
+.sidebar,.conversation-panel,.output-panel{border:0;border-radius:0;box-shadow:none}
+.sidebar{background:#f9f9f9;border-right:1px solid #e8e8e8;padding:18px 12px 12px;gap:0}
+.brand{height:48px;align-items:center;gap:9px;padding:0 8px;margin-bottom:18px}
+.brand-symbol{width:34px;height:34px}
+.brand-symbol svg{width:28px;height:28px}
+.brand-name{padding-top:0}
+.brand-name strong{font-size:19px;letter-spacing:-.4px}
+.brand-name span{font-size:9px}
+.primary-nav{gap:3px}
+.nav-link{height:42px;border-radius:9px;padding:0 11px;gap:12px;font-size:14px;color:#30343b}
+.nav-link svg{width:19px;height:19px;color:#555d68}
+.nav-link:hover,.settings-link:hover{background:#ededed}
+.nav-link.active{background:#ececec;color:#171717;font-weight:600}
+.nav-link.active svg{color:#252525}
+.nav-new-chat{margin-bottom:5px}
+.sub-nav{padding:0 0 5px 42px}
+.sub-nav button{font-size:12px;padding:7px 4px;color:#656b75}
+.project-section{margin-top:20px;padding-top:12px;border-top:0;overflow:auto;min-height:0}
+.project-section-heading{padding:0 8px 8px;color:#8a8a8a;font-size:11px;letter-spacing:0}
+.new-project-btn{width:25px;height:25px;border:0;background:transparent;color:#5b6470}
+.new-project-btn:hover{background:#e9e9e9}
+.project-list{gap:2px}
+.project-row{border-radius:8px}
+.project-row:hover,.project-row.selected{background:#ececec}
+.project-item{height:35px;border-radius:8px;padding:0 8px;color:#4a4f58;font-size:12px}
+.project-item svg{width:15px;height:15px}
+.project-item:hover,.project-item.selected{background:transparent;color:#222}
+.project-item.selected svg{color:#333}
+.archived-projects{border-top:1px solid #e5e5e5}
+.sidebar-bottom{padding-top:8px;border-top:1px solid #e5e5e5}
+.profile-card{height:54px;border-radius:9px;padding:5px 7px}
+.profile-card:hover{background:#ededed}
+.profile-avatar{width:31px;height:31px;background:#6b70a8;color:#fff;font-size:11px}
+.profile-meta strong{font-size:12px;font-weight:500}
+.profile-meta small{font-size:10px;color:#777;font-weight:400}
+.profile-dropdown{background:#fff;box-shadow:0 8px 24px #00000018;border-color:#e6e6e6}
+.profile-dropdown button{height:37px;font-size:12px}
+.conversation-panel{background:#fff;position:relative}
+.work-header{height:58px;min-height:58px;padding:0 24px;border-bottom:1px solid #ededed;align-items:center}
+.work-tabs{gap:8px}
+.work-tab{height:40px;border-radius:8px;padding:0 10px;font-size:13px;color:#555}
+.work-tab.selected{color:#222}
+.work-tab.selected:after{height:2px;background:#333}
+.work-project{font-size:11px}
+.chat-stream{padding:36px clamp(22px,5vw,76px) 22px}
+.date-label{font-size:11px;color:#999}
+.pia-avatar{width:39px;height:39px;background:#edf2ff;color:#2459ba}
+.pia-avatar svg{width:21px}
+.pia-heading{height:30px}
+.pia-heading strong{font-size:16px}
+.pia-heading span{font-size:10px;padding:4px 8px;background:#f1f3f6;color:#5b6470}
+.pia-bubble{background:#fff;border:0;border-radius:0;padding:8px 0;color:#252525;font-size:14px}
+.work-status-card{border-radius:10px;box-shadow:none}
+.user-bubble{background:#f4f4f4;border-radius:18px 18px 5px 18px;box-shadow:none;font-size:14px;padding:12px 15px}
+.user-avatar{width:31px;height:31px;background:#6b70a8}
+.composer-wrap{padding:12px clamp(18px,5vw,76px) 18px}
+.composer{min-height:58px;border:1px solid #dedede;border-radius:25px;box-shadow:0 2px 8px #00000008;padding:6px 9px}
+.composer textarea{font-size:14px}
+.attach-btn{width:34px;height:34px;border:0;background:transparent}
+.voice-btn{color:#646b75}
+.send-btn{width:39px;height:39px;border-radius:50%;background:#2563eb}
+.composer-hint{display:none}
+.output-panel{background:#fff;border-left:1px solid #e7e7e7}
+.output-header{height:58px;min-height:58px;border-bottom:1px solid #ededed;padding:0 12px}
+.output-tabs{gap:3px}
+.output-tab{font-size:12px;padding:0 8px}
+.output-tab.selected:after{height:2px}
+.preview-area{padding:12px}
+.preview-address{height:42px}
+.browser-frame{border-radius:9px;box-shadow:none}
+.preview-collapsed{grid-template-columns:280px minmax(440px,1fr)}
+.reopen-preview{top:12px;right:14px;width:36px;height:36px;border:1px solid #e5e5e5;background:#fff;color:#555;border-radius:50%;box-shadow:0 2px 8px #0000000a}
+.reopen-preview:hover{background:#f4f4f4;border-color:#d5d5d5}
+.toast{bottom:24px}
+@media(max-width:1350px){.workspace{grid-template-columns:260px minmax(390px,1fr) minmax(350px,37%)}}
+@media(max-width:1080px){.workspace{grid-template-columns:245px minmax(360px,1fr)}.sidebar{border-right:1px solid #e8e8e8}.output-panel{border:0}.billing-bar{border-radius:10px}}
+@media(max-width:760px){.workspace{display:block;padding:0}.sidebar{width:min(290px,86vw);border-radius:0 12px 12px 0}.conversation-panel{border-radius:0}.chat-stream{padding:22px 14px}.composer-wrap{padding:8px 10px 12px}.output-panel.mobile-output-open{border-radius:0}.work-header{padding:0 8px}}
