@@ -326,3 +326,28 @@
 .welcome-actions button small{color:#8791a1;font-size:11px;line-height:1.4}
 .welcome-actions button>svg:last-child{color:#a0a9b7}
 @media(max-width:620px){.welcome-start{margin:28px auto 22px;padding:0 14px}.welcome-actions{grid-template-columns:1fr;gap:8px}.welcome-actions button{min-height:64px}}
+
+
+/* Connected accounts and integration catalog */
+.integrations-view{max-width:1120px}
+.integration-security-note{display:flex;align-items:flex-start;gap:12px;padding:15px 17px;margin:0 0 30px;border:1px solid #dce8fb;border-radius:13px;background:#f4f8ff;color:#0757e8}
+.integration-security-note>span{display:flex;flex-direction:column;gap:4px}
+.integration-security-note strong{font-size:12px;color:#243650}
+.integration-security-note small{font-size:11px;line-height:1.55;color:#718099}
+.integration-category{margin:0 0 30px}
+.integration-category-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.integration-category-heading h2{font:700 17px 'Manrope',sans-serif;color:#17243b;margin:0 0 5px}
+.integration-category-heading p{font-size:12px;color:#7b879b;margin:0}
+.integration-category-heading>span{font-size:10px;font-weight:700;color:#7d8ba2;background:#f0f3f8;border-radius:20px;padding:6px 10px}
+.integration-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.integration-card{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:15px;border:1px solid #e7ecf3;border-radius:14px;background:#fff;box-shadow:0 3px 12px #19376305}
+.integration-card-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.integration-mark{width:37px;height:37px;display:grid;place-items:center;border-radius:10px;background:#eef3ff;color:#2459b8;font-size:11px;font-weight:800;letter-spacing:-.3px}
+.integration-status{font-size:9px;font-weight:700;color:#8b96a8;background:#f1f3f6;border-radius:20px;padding:5px 8px;white-space:nowrap}
+.integration-status.connected{color:#16834b;background:#e9f8ef}
+.integration-card>strong{font:750 14px 'Manrope',sans-serif;color:#1b2a43}
+.integration-card>p{min-height:32px;margin:0;color:#7c899d;font-size:11px;line-height:1.5}
+.integration-card .outline-btn,.integration-soon{width:100%;min-height:34px;justify-content:center;margin-top:auto;font-size:11px}
+.integration-soon{border:1px solid #e8edf4;border-radius:9px;background:#f8f9fb;color:#9aa4b4;font-weight:700;cursor:not-allowed}
+@media(max-width:900px){.integration-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.integration-grid{grid-template-columns:1fr}.integration-card>p{min-height:0}}
