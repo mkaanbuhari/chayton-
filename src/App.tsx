@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Bird, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Code2, Download,
+  Bell, Bird, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Code2, Download,
   FileImage, FileText, FolderKanban, Globe2, LayoutDashboard, Library,
   Maximize2, Menu, MessageSquare, MoreHorizontal, PanelRightClose, Paperclip,
   Plus, Puzzle, RefreshCw, Search, Send, Settings2, Sparkles, Trash2,
@@ -116,6 +116,14 @@ function App() {
 
   return (
     <main className={`app-shell ${previewOpen ? "" : "preview-hidden"} ${expandedPreview ? "preview-expanded" : ""}`} style={panelStyle}>
+      <header className="global-header">
+        <div className="global-brand"><span className="global-brand-mark"><Bird size={34} strokeWidth={2.1} /></span><strong>CHAYTON</strong><i /><span>AI Web &amp; App Builder</span></div>
+        <div className="global-header-actions">
+          <button className="global-header-icon" aria-label="Yardım"><CircleHelp size={21} /></button>
+          <button className="global-header-icon notification-button" aria-label="Bildirimler"><Bell size={21} /><span /></button>
+          <button className="global-user" aria-label="Kullanıcı menüsü"><span>MB</span><ChevronDown size={15} /></button>
+        </div>
+      </header>
       <aside className={sidebarOpen ? "sidebar mobile-open" : "sidebar"} aria-label="Ana navigasyon">
         <div className="brand"><div className="brand-mark"><Bird size={22} strokeWidth={2.2} /></div><div className="brand-copy"><strong>CHAYTON</strong><span>SEE FURTHER. BUILD FASTER.</span></div><button className="icon-button mobile-only" onClick={() => setSidebarOpen(false)} aria-label="Menüyü kapat"><X size={17} /></button></div>
         <button className="workspace-switch" aria-label="Workspace seçimi"><div className="workspace-avatar">C</div><div className="workspace-name"><strong>My Workspace</strong><span>Personal workspace</span></div><ChevronDown size={15} /></button>
