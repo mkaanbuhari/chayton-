@@ -121,3 +121,11 @@
   .global-brand{margin-right:auto;min-width:0}
   .global-header{gap:6px}
 }
+
+/* Keep mobile navigation available over the Project Tools drawer. */
+@media(max-width:760px){
+  .global-nav-toggle{z-index:60;position:relative;pointer-events:auto}
+  .sidebar.mobile-open{z-index:55}
+  .app-shell:has(.sidebar.mobile-open) .project-tools-panel{display:none!important}
+  .app-shell:has(.sidebar.mobile-open) .mobile-scrim{z-index:50}
+}
