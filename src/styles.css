@@ -282,17 +282,17 @@
 @media(max-width:760px){.library-view{padding:28px 18px}.library-toolbar{align-items:flex-start;flex-direction:column}.library-storage-top{flex-direction:column}}
 
 
-.project-row{position:relative}
-.project-settings-card{position:absolute;left:calc(100% + 8px);top:0;z-index:220;width:248px;max-height:min(70vh,390px);overflow:auto;background:#fff;border:1px solid #e5eaf2;border-radius:13px;box-shadow:0 14px 36px #10234724;padding:12px}
-.project-settings-card>header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:2px 2px 8px;border-bottom:1px solid #edf0f5}
-.project-settings-card>header span{font-size:9px;font-weight:800;letter-spacing:.09em;color:#71809a}
-.project-settings-card h2{font-size:14px;color:#14213a;margin:4px 0 0;overflow-wrap:anywhere}
-.project-settings-actions{display:grid;gap:3px;padding-top:8px}
-.project-settings-actions button{height:32px;padding:0 9px;text-align:left;border:0;border-radius:7px;background:#fff;color:#293750;font-size:11px}
-.project-settings-actions button:hover{background:#f3f6fc}
+.project-settings-backdrop{position:fixed;inset:0;z-index:300;background:#14213a55;display:grid;place-items:center;padding:20px}
+.project-settings-card{width:min(420px,100%);background:#fff;border:1px solid #e5eaf2;border-radius:18px;box-shadow:0 24px 70px #10234735;padding:22px}
+.project-settings-card>header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.project-settings-card>header span{font-size:10px;font-weight:800;letter-spacing:.1em;color:#71809a}
+.project-settings-card h2{font-size:20px;color:#14213a;margin:6px 0 0;overflow-wrap:anywhere}
+.project-settings-description{font-size:13px;color:#68758c;margin:14px 0 18px}
+.project-settings-actions{display:grid;gap:6px}
+.project-settings-actions button{height:42px;padding:0 12px;text-align:left;border:1px solid #edf0f5;border-radius:10px;background:#fff;color:#293750;font-size:13px}
+.project-settings-actions button:hover{background:#f3f6fc;border-color:#dce5f5}
 .project-settings-actions button.danger{color:#d04444}
-.project-settings-actions button.danger:hover{background:#fff3f3}
-@media(max-width:760px){.project-settings-card{left:auto;right:0;top:calc(100% + 5px);width:min(248px,calc(100vw - 48px));}}
+.project-settings-actions button.danger:hover{background:#fff3f3;border-color:#f5d5d5}
 
 /* Keep project overflow controls visible; account area has no overflow control. */
 .project-more-btn{opacity:1;visibility:visible;}
