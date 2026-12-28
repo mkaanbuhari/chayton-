@@ -148,12 +148,31 @@ function App() {
   const connectGithub = async () => {
     if (!supabase || !authUser) { addNotice("GitHub'ı bağlamak için önce CHAYTON hesabınıza giriş yapın."); return; }
     setGithubBusy(true);
-    const { data, error } = await supabase.auth.linkIdentity({
-      provider: "github",
-      options: { redirectTo: window.location.origin }
-    });
-    if (error) { setGithubBusy(false); addNotice("GitHub bağlantısı başlatılamadı: " + error.message); return; }
-    if (data.url) window.location.assign(data.url);
+    try {
+      const { data, error } = await supabase.auth.linkIdentity({
+        provider: "github",
+        options: {
+          redirectTo: window.location.origin + "/",
+          scopes: "read:user user:email repo",
+          skipBrowserRedirect: true
+        }
+      });
+      if (error) {
+        addNotice(error.message.toLowerCase().includes("provider") || error.message.toLowerCase().includes("not enabled")
+          ? "GitHub OAuth henüz Supabase Auth içinde etkinleştirilmemiş. Supabase > Authentication > Providers > GitHub ayarlarını tamamlayın."
+          : "GitHub bağlantısı başlatılamadı: " + error.message);
+        return;
+      }
+      if (!data.url) {
+        addNotice("GitHub yetkilendirme bağlantısı oluşturulamadı. Supabase GitHub Provider ayarlarını kontrol edin.");
+        return;
+      }
+      window.location.assign(data.url);
+    } catch {
+      addNotice("GitHub sayfası açılamadı. Tarayıcı bağlantınızı ve OAuth ayarlarını kontrol edin.");
+    } finally {
+      setGithubBusy(false);
+    }
   };
   const disconnectGithub = async () => {
     if (!supabase) return;
@@ -492,7 +511,7 @@ function App() {
                 {name:"Firebase",mark:"FB",desc:"Uygulama servisleri, veritabanı ve hosting.",status:"Yakında"},
                 {name:"Neon",mark:"NE",desc:"Serverless PostgreSQL veritabanları.",status:"Yakında"},
                 {name:"MongoDB",mark:"MDB",desc:"MongoDB kümeleri ve veritabanları.",status:"Yakında"}
-              ].map((item) => <article className="integration-card" key={item.name}><div className="integration-card-top"><span className="integration-mark">{item.mark}</span><span className={item.kind==="github"&&githubConnected?"integration-status connected":"integration-status"}>{item.status}</span></div><strong>{item.name}</strong><p>{item.desc}</p>{item.kind==="github"?<button className="outline-btn" disabled={githubBusy||!supabaseConfigured||!authUser} onClick={()=>githubConnected?void disconnectGithub():void connectGithub()}>{githubBusy?"İşleniyor…":githubConnected?"Bağlantıyı kes":"GitHub hesabını bağla"}</button>:<button className="integration-soon" disabled>Yakında</button>}</article>)}
+              ].map((item) => <article className="integration-card" key={item.name}><div className="integration-card-top"><span className="integration-mark"><img src={`https://cdn.simpleicons.org/${({GitHub:"github",GitLab:"gitlab",Vercel:"vercel",Cloudflare:"cloudflare",AWS:"amazonaws",Supabase:"supabase",Firebase:"firebase",Neon:"neon",MongoDB:"mongodb",Jira:"jira",Linear:"linear",Notion:"notion",Figma:"figma",Slack:"slack",Discord:"discord","Google Workspace":"google", "Microsoft 365":"microsoft365",Stripe:"stripe",Shopify:"shopify",WooCommerce:"woocommerce",HubSpot:"hubspot",Salesforce:"salesforce",n8n:"n8n",Zapier:"zapier"} as Record<string,string>)[item.name]}/${({GitHub:"181717",GitLab:"FC6D26",Vercel:"000000",Cloudflare:"F38020",AWS:"232F3E",Supabase:"3FCF8E",Firebase:"DD2C00",Neon:"00E599",MongoDB:"47A248",Jira:"0052CC",Linear:"5E6AD2",Notion:"000000",Figma:"F24E1E",Slack:"4A154B",Discord:"5865F2","Google Workspace":"4285F4","Microsoft 365":"D83B01",Stripe:"635BFF",Shopify:"7AB55C",WooCommerce:"96588A",HubSpot:"FF7A59",Salesforce:"00A1E0",n8n:"EA4B71",Zapier:"FF4F00"} as Record<string,string>)[item.name]}`} alt={item.name} loading="lazy" /></span><span className={item.kind==="github"&&githubConnected?"integration-status connected":"integration-status"}>{item.status}</span></div><strong>{item.name}</strong><p>{item.desc}</p>{item.kind==="github"?<button className="outline-btn" disabled={githubBusy||!supabaseConfigured||!authUser} onClick={()=>githubConnected?void disconnectGithub():void connectGithub()}>{githubBusy?"İşleniyor…":githubConnected?"Bağlantıyı kes":"GitHub hesabını bağla"}</button>:<button className="integration-soon" disabled>Yakında</button>}</article>)}
             </div>
           </section>
           <section className="integration-category">
@@ -502,7 +521,7 @@ function App() {
                 {name:"Jira",mark:"JR",desc:"İş takibi, sprint ve issue yönetimi."},
                 {name:"Linear",mark:"LI",desc:"Yazılım ekipleri için görev ve roadmap."},
                 {name:"Notion",mark:"NO",desc:"Dokümanlar, bilgi tabanı ve çalışma alanları."}
-              ].map((item)=><article className="integration-card" key={item.name}><div className="integration-card-top"><span className="integration-mark">{item.mark}</span><span className="integration-status">Yakında</span></div><strong>{item.name}</strong><p>{item.desc}</p><button className="integration-soon" disabled>Yakında</button></article>)}
+              ].map((item)=><article className="integration-card" key={item.name}><div className="integration-card-top"><span className="integration-mark"><img src={`https://cdn.simpleicons.org/${({GitHub:"github",GitLab:"gitlab",Vercel:"vercel",Cloudflare:"cloudflare",AWS:"amazonaws",Supabase:"supabase",Firebase:"firebase",Neon:"neon",MongoDB:"mongodb",Jira:"jira",Linear:"linear",Notion:"notion",Figma:"figma",Slack:"slack",Discord:"discord","Google Workspace":"google", "Microsoft 365":"microsoft365",Stripe:"stripe",Shopify:"shopify",WooCommerce:"woocommerce",HubSpot:"hubspot",Salesforce:"salesforce",n8n:"n8n",Zapier:"zapier"} as Record<string,string>)[item.name]}/${({GitHub:"181717",GitLab:"FC6D26",Vercel:"000000",Cloudflare:"F38020",AWS:"232F3E",Supabase:"3FCF8E",Firebase:"DD2C00",Neon:"00E599",MongoDB:"47A248",Jira:"0052CC",Linear:"5E6AD2",Notion:"000000",Figma:"F24E1E",Slack:"4A154B",Discord:"5865F2","Google Workspace":"4285F4","Microsoft 365":"D83B01",Stripe:"635BFF",Shopify:"7AB55C",WooCommerce:"96588A",HubSpot:"FF7A59",Salesforce:"00A1E0",n8n:"EA4B71",Zapier:"FF4F00"} as Record<string,string>)[item.name]}`} alt={item.name} loading="lazy" /></span><span className="integration-status">Yakında</span></div><strong>{item.name}</strong><p>{item.desc}</p><button className="integration-soon" disabled>Yakında</button></article>)}
             </div>
           </section>
           <section className="integration-category">
@@ -514,7 +533,7 @@ function App() {
                 {name:"Discord",mark:"DC",desc:"Topluluk ve ekip iletişimi."},
                 {name:"Google Workspace",mark:"GW",desc:"Drive, Docs, Sheets ve Calendar."},
                 {name:"Microsoft 365",mark:"M365",desc:"OneDrive, Word, Excel ve Outlook."}
-              ].map((item)=><article className="integration-card" key={item.name}><div className="integration-card-top"><span className="integration-mark">{item.mark}</span><span className="integration-status">Yakında</span></div><strong>{item.name}</strong><p>{item.desc}</p><button className="integration-soon" disabled>Yakında</button></article>)}
+              ].map((item)=><article className="integration-card" key={item.name}><div className="integration-card-top"><span className="integration-mark"><img src={`https://cdn.simpleicons.org/${({GitHub:"github",GitLab:"gitlab",Vercel:"vercel",Cloudflare:"cloudflare",AWS:"amazonaws",Supabase:"supabase",Firebase:"firebase",Neon:"neon",MongoDB:"mongodb",Jira:"jira",Linear:"linear",Notion:"notion",Figma:"figma",Slack:"slack",Discord:"discord","Google Workspace":"google", "Microsoft 365":"microsoft365",Stripe:"stripe",Shopify:"shopify",WooCommerce:"woocommerce",HubSpot:"hubspot",Salesforce:"salesforce",n8n:"n8n",Zapier:"zapier"} as Record<string,string>)[item.name]}/${({GitHub:"181717",GitLab:"FC6D26",Vercel:"000000",Cloudflare:"F38020",AWS:"232F3E",Supabase:"3FCF8E",Firebase:"DD2C00",Neon:"00E599",MongoDB:"47A248",Jira:"0052CC",Linear:"5E6AD2",Notion:"000000",Figma:"F24E1E",Slack:"4A154B",Discord:"5865F2","Google Workspace":"4285F4","Microsoft 365":"D83B01",Stripe:"635BFF",Shopify:"7AB55C",WooCommerce:"96588A",HubSpot:"FF7A59",Salesforce:"00A1E0",n8n:"EA4B71",Zapier:"FF4F00"} as Record<string,string>)[item.name]}`} alt={item.name} loading="lazy" /></span><span className="integration-status">Yakında</span></div><strong>{item.name}</strong><p>{item.desc}</p><button className="integration-soon" disabled>Yakında</button></article>)}
             </div>
           </section>
           <section className="integration-category">
@@ -528,7 +547,7 @@ function App() {
                 {name:"Salesforce",mark:"SF",desc:"CRM ve satış operasyonları."},
                 {name:"n8n",mark:"n8n",desc:"Özel iş akışları ve entegrasyon otomasyonu."},
                 {name:"Zapier",mark:"ZP",desc:"Uygulamalar arası otomasyon."}
-              ].map((item)=><article className="integration-card" key={item.name}><div className="integration-card-top"><span className="integration-mark">{item.mark}</span><span className="integration-status">Yakında</span></div><strong>{item.name}</strong><p>{item.desc}</p><button className="integration-soon" disabled>Yakında</button></article>)}
+              ].map((item)=><article className="integration-card" key={item.name}><div className="integration-card-top"><span className="integration-mark"><img src={`https://cdn.simpleicons.org/${({GitHub:"github",GitLab:"gitlab",Vercel:"vercel",Cloudflare:"cloudflare",AWS:"amazonaws",Supabase:"supabase",Firebase:"firebase",Neon:"neon",MongoDB:"mongodb",Jira:"jira",Linear:"linear",Notion:"notion",Figma:"figma",Slack:"slack",Discord:"discord","Google Workspace":"google", "Microsoft 365":"microsoft365",Stripe:"stripe",Shopify:"shopify",WooCommerce:"woocommerce",HubSpot:"hubspot",Salesforce:"salesforce",n8n:"n8n",Zapier:"zapier"} as Record<string,string>)[item.name]}/${({GitHub:"181717",GitLab:"FC6D26",Vercel:"000000",Cloudflare:"F38020",AWS:"232F3E",Supabase:"3FCF8E",Firebase:"DD2C00",Neon:"00E599",MongoDB:"47A248",Jira:"0052CC",Linear:"5E6AD2",Notion:"000000",Figma:"F24E1E",Slack:"4A154B",Discord:"5865F2","Google Workspace":"4285F4","Microsoft 365":"D83B01",Stripe:"635BFF",Shopify:"7AB55C",WooCommerce:"96588A",HubSpot:"FF7A59",Salesforce:"00A1E0",n8n:"EA4B71",Zapier:"FF4F00"} as Record<string,string>)[item.name]}`} alt={item.name} loading="lazy" /></span><span className="integration-status">Yakında</span></div><strong>{item.name}</strong><p>{item.desc}</p><button className="integration-soon" disabled>Yakında</button></article>)}
             </div>
           </section>
           {!authUser&&<p className="empty-state">Hesap bağlamak için önce CHAYTON hesabınıza giriş yapın.</p>}
