@@ -72,7 +72,7 @@ function App() {
 
   const workTabs: { label: WorkTab; icon: typeof MessageSquare }[] = [
     { label: "Sohbet", icon: MessageSquare }, { label: "Görevler", icon: ClipboardList },
-    { label: "Dosyalar", icon: FileText }, { label: "Rapor", icon: ChartNoAxesColumnIncreasing }
+    { label: "Dosyalar", icon: FileText }, { label: "Rapor", icon: BarChart3 }
   ];
   const outputTabs: { label: OutputTab; icon: typeof Monitor }[] = [
     { label: "Önizleme", icon: Monitor }, { label: "Kod", icon: Code2 },
@@ -159,7 +159,7 @@ function App() {
 
         {workTab === "Görevler" && <div className="tab-content"><div className="section-title"><div><h2>Görevler</h2><p>Proje çalışma akışının görev görünümü.</p></div><span className="soft-chip">Demo görünümü</span></div><div className="task-list"><div className="task-item"><span className="task-check done"><Check/></span><span><strong>Workspace arayüzünü oluştur</strong><small>Tamamlandı · Arayüz</small></span><span className="task-state done-text">Tamamlandı</span></div><div className="task-item"><span className="task-check done"><Check/></span><span><strong>Üç panelli yerleşimi düzenle</strong><small>Tamamlandı · UI/UX</small></span><span className="task-state done-text">Tamamlandı</span></div><div className="task-item"><span className="task-check active-task"/><span><strong>PIA backend bağlantısı</strong><small>Servis entegrasyonu gerekli</small></span><span className="task-state">Bekliyor</span></div></div></div>}
         {workTab === "Dosyalar" && <div className="tab-content"><div className="section-title"><div><h2>Dosyalar</h2><p>Bu oturumda seçilen dosyalar.</p></div><button className="outline-btn" onClick={() => fileInput.current?.click()}><Upload size={15}/> Dosya ekle</button></div>{fileRows.length ? fileRows.map((file) => <div className="simple-file" key={file.name}><FileText/><strong>{file.name}</strong><small>{file.size}</small></div>) : <div className="empty-state"><FolderOpen size={30}/><strong>Henüz dosya eklenmedi</strong><p>Dosya seçtiğinizde burada listelenecek. Sunucuya yükleme henüz etkin değil.</p><button className="outline-btn" onClick={() => fileInput.current?.click()}><Plus size={15}/> Dosya seç</button></div>}</div>}
-        {workTab === "Rapor" && <div className="tab-content"><div className="section-title"><div><h2>Çalışma raporu</h2><p>Mevcut arayüz sürümünün kapsamı.</p></div></div><div className="report-card"><ChartNoAxesColumnIncreasing/><div><strong>Workspace UI V1</strong><p>Üç panelli arayüz, sohbet görünümü, proje seçimi ve responsive navigasyon.</p><small>Bu rapor gerçek görev telemetrisi veya backend çalışma kaydı değildir.</small></div></div></div>}
+        {workTab === "Rapor" && <div className="tab-content"><div className="section-title"><div><h2>Çalışma raporu</h2><p>Mevcut arayüz sürümünün kapsamı.</p></div></div><div className="report-card"><BarChart3/><div><strong>Workspace UI V1</strong><p>Üç panelli arayüz, sohbet görünümü, proje seçimi ve responsive navigasyon.</p><small>Bu rapor gerçek görev telemetrisi veya backend çalışma kaydı değildir.</small></div></div></div>}
       </section>
 
       {previewOpen && <aside className={"output-panel " + (mobileOutputOpen ? "mobile-output-open" : "")}>
