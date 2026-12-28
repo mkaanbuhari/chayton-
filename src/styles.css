@@ -69,3 +69,22 @@
 .settings-preference-row strong{font-size:12px;color:#25334a}
 .settings-preference-row small{font-size:10px;color:#8994a7}
 @media(max-width:760px){.workspace{padding:0}.conversation-panel{height:100dvh}.settings-view{padding:28px 16px}.settings-plan-card{flex-wrap:wrap}.settings-plan-card .outline-btn{margin-left:63px}.credit-score-top>div:first-child>strong{font-size:23px}}
+
+/* Project row actions and active chat project menu */
+.project-row{position:relative;display:flex;align-items:center;min-width:0;border-radius:9px}
+.project-row:hover,.project-row.selected{background:#f0f4fc}
+.project-row .project-item{flex:1;width:auto;padding-right:2px}
+.project-row .project-item:hover,.project-row .project-item.selected{background:transparent}
+.project-more-btn{width:29px;height:29px;flex:0 0 29px;border:0;border-radius:7px;background:transparent;color:#728098;display:grid;place-items:center;opacity:0;transition:opacity .15s,background .15s}
+.project-row:hover .project-more-btn,.project-row:focus-within .project-more-btn,.project-row.selected .project-more-btn{opacity:1}
+.project-more-btn:hover,.work-project-more:hover{background:#e4ebf7;color:#0757e8}
+.project-context-menu,.work-project-menu{position:absolute;z-index:90;top:calc(100% + 5px);right:3px;min-width:166px;padding:5px;background:#fff;border:1px solid #e4e9f1;border-radius:11px;box-shadow:0 12px 30px #10234720}
+.project-context-menu button,.work-project-menu button{width:100%;height:34px;border:0;border-radius:7px;background:transparent;text-align:left;padding:0 10px;color:#34445f;font-size:12px}
+.project-context-menu button:hover,.work-project-menu button:hover{background:#f1f5fb}
+.project-context-menu button.danger,.work-project-menu button.danger{color:#d04444}
+.work-project{position:relative;display:flex;align-items:center;gap:9px;color:#64718a;font-size:12px;white-space:nowrap}
+.work-project-name{display:flex;align-items:center;gap:7px}
+.work-project-more{width:31px;height:31px;border:0;border-radius:8px;background:transparent;color:#53627a;display:grid;place-items:center}
+@media(max-width:1080px){.work-project{display:flex}.work-project-name{max-width:180px;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:760px){.work-project{gap:4px;font-size:10px}.work-project-name{max-width:112px}.work-project-more{width:27px;height:27px}}
+@media(hover:none){.project-more-btn{opacity:1}}
