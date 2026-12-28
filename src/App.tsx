@@ -574,6 +574,20 @@ function App() {
       {!previewOpen && <button className="reopen-preview" onClick={() => setPreviewOpen(true)} aria-label="Önizleme panelini aç" title="Önizleme panelini aç"><PanelRightClose size={19}/></button>}
       {!previewOpen && null}
       <button className="mobile-output-trigger" onClick={() => {setPreviewOpen(true);setMobileOutputOpen(true);}}><Monitor size={17}/> Önizleme</button>
+      {projectSettingsFor && <div className="project-settings-backdrop" onClick={() => setProjectSettingsFor(null)}>
+        <section className="project-settings-card" role="dialog" aria-modal="true" aria-labelledby="project-settings-title" onClick={(event) => event.stopPropagation()}>
+          <header><div><span>PROJE YÖNETİMİ</span><h2 id="project-settings-title">{projectSettingsFor}</h2></div><button className="icon-btn" onClick={() => setProjectSettingsFor(null)} aria-label="Kapat"><X size={18}/></button></header>
+          <p className="project-settings-description">Bu projeye ait ayarları ve işlemleri buradan yönetin.</p>
+          <div className="project-settings-actions">
+            <button onClick={() => { setProjectSettingsFor(null); togglePinProject(projectSettingsFor); }}>{pinnedProjects.includes(projectSettingsFor) ? "Sabitlemeyi kaldır" : "Projeyi sabitle"}</button>
+            <button onClick={() => { const project = projectSettingsFor; setProjectSettingsFor(null); renameProject(project); }}>Yeniden adlandır</button>
+            <button onClick={() => { const project = projectSettingsFor; setProjectSettingsFor(null); copyProjectLink(project); }}>Bağlantıyı kopyala</button>
+            <button onClick={() => { const project = projectSettingsFor; setProjectSettingsFor(null); shareProject(project); }}>Paylaşım ayarları</button>
+            <button onClick={() => { const project = projectSettingsFor; setProjectSettingsFor(null); archiveProject(project); }}>Arşive gönder</button>
+            <button className="danger" onClick={() => { const project = projectSettingsFor; setProjectSettingsFor(null); deleteProject(project); }}>Projeyi sil</button>
+          </div>
+        </section>
+      </div>}
       {notice && <div className="toast" role="status">{notice}<button onClick={() => setNotice("")}><X size={14}/></button></div>}
     </main>
   );
