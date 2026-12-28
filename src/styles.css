@@ -112,3 +112,12 @@
 .message-actions .menu-anchor{margin-left:0}
 @media(max-width:760px){.project-menu-trigger{opacity:1}.chat-dropdown{right:0;top:calc(100% + 4px)}.message-dropdown{right:0;left:auto}}
 
+
+
+/* Keep primary navigation reachable above the mobile project-tools drawer. */
+.global-nav-toggle{display:none}
+@media(max-width:760px){
+  .global-nav-toggle{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;margin-right:7px;border:1px solid #dce5f3;border-radius:9px;background:#fff;color:#34445f;position:relative;z-index:2}
+  .global-brand{margin-right:auto;min-width:0}
+  .global-header{gap:6px}
+}
