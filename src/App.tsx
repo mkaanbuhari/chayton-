@@ -540,6 +540,16 @@ function App() {
 
         {workTab === "Sohbet" && <>
           <div className="chat-stream">
+            {messages.length === 0 && <section className="welcome-start">
+              <h1>Bugün ne üzerinde çalışmak istersiniz?</h1>
+              <p>Bir fikirle başlayın. CHAYTON onu birlikte hayata geçirmenize yardımcı olsun.</p>
+              <div className="welcome-actions">
+                <button type="button" onClick={() => setDraft("Birlikte kod yazalım. İstediğim özellik: ")}><Code2 size={19}/><span><strong>Kod yaz</strong><small>Kod oluşturun ve geliştirin</small></span><ChevronRight size={17}/></button>
+                <button type="button" onClick={() => setDraft("Yeni bir uygulama oluşturmak istiyorum. Uygulama fikrim: ")}><Smartphone size={19}/><span><strong>Uygulama oluştur</strong><small>Web veya masaüstü uygulaması geliştirin</small></span><ChevronRight size={17}/></button>
+                <button type="button" onClick={() => setDraft("Bir tasarım hazırlamak istiyorum. Tasarım fikrim: ")}><WandSparkles size={19}/><span><strong>Tasarım yap</strong><small>Arayüz ve görsel tasarlayın</small></span><ChevronRight size={17}/></button>
+                <button type="button" onClick={() => setDraft("Mevcut projemi düzenlemek ve geliştirmek istiyorum. Projem: ")}><BriefcaseBusiness size={19}/><span><strong>Mevcut projeyi düzenle</strong><small>Projenizi analiz edin ve iyileştirin</small></span><ChevronRight size={17}/></button>
+              </div>
+            </section>}
             <div className="date-label">{new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}</div>
             {messages.map((message) => message.role === "user" ? (
               <div className="chat-message user-message" key={message.id}>
@@ -561,7 +571,7 @@ function App() {
             <div className="composer">
               <button className="attach-btn" onClick={() => fileInput.current?.click()} aria-label="Dosya ekle"><Plus size={22}/></button>
               <input ref={fileInput} type="file" multiple hidden onChange={(e) => {handleFiles(e.target.files); e.currentTarget.value="";}}/>
-              <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={1} placeholder="CHAYTON’a mesaj yazın..." onKeyDown={(e) => {if(e.key==="Enter" && !e.shiftKey && !e.nativeEvent.isComposing){e.preventDefault();sendMessage();}}}/>
+              <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={1} placeholder="CHAYTON’a ne yapmak istediğinizi anlatın..." onKeyDown={(e) => {if(e.key==="Enter" && !e.shiftKey && !e.nativeEvent.isComposing){e.preventDefault();sendMessage();}}}/>
               <button className={"computer-permission-trigger " + (computerPermissionsOpen ? "active" : "")} onClick={() => setComputerPermissionsOpen((open) => !open)} aria-label="Bilgisayar izinlerini yönet" aria-expanded={computerPermissionsOpen} title="Bilgisayar izinleri"><Monitor size={19}/></button>
               <button className="voice-btn" onClick={() => addNotice("Sesli giriş servisi henüz bağlı değil.")} aria-label="Sesli giriş"><Mic size={20}/></button>
               <button className="send-btn" onClick={sendMessage} disabled={!draft.trim()} aria-label="Mesajı gönder"><Send size={20}/></button>
