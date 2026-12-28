@@ -476,18 +476,63 @@ function App() {
           <div className="skills-toolbar"><div><strong>Skill dosyalarım</strong><span>.md formatı · Özel kullanıcı alanınız</span></div><button className="outline-btn" onClick={() => skillInput.current?.click()}><Plus size={16}/> Skill dosyası ekle</button><input ref={skillInput} type="file" accept=".md,text/markdown" multiple hidden onChange={(e) => { void uploadSkillFiles(e.target.files); e.currentTarget.value=""; }}/></div>
           <div className="skills-guidance"><strong>Skill dosyası nasıl hazırlanır?</strong><p>Her dosyada Skill’in adı, açıklaması, kullanım yönergeleri ve gerekiyorsa örnekler bulunmalıdır. Önerilen dosya adı: <code>SKILL.md</code>.</p></div>
           {skillsLoading ? <div className="empty-state">Yetenek dosyaları yükleniyor…</div> : skillFiles.length ? <div className="skills-list">{skillFiles.map((file) => <div className="skill-file-row" key={file.name}><div className="skill-file-icon"><FileText size={19}/></div><div className="skill-file-info"><strong>{file.name}</strong><small>{file.metadata?.size ? Math.max(1, Math.round(file.metadata.size / 1024)) + " KB" : "Markdown Skill dosyası"}</small></div><button className="icon-btn" onClick={() => void openSkillFile(file.name)} title="Dosyayı aç"><Download size={17}/></button><button className="icon-btn" onClick={() => void deleteSkillFile(file.name)} title="Dosyayı sil"><X size={17}/></button></div>)}</div> : <div className="empty-state skills-empty"><FileText size={30}/><strong>Henüz Skill dosyanız yok</strong><p>İlk .md dosyanızı ekleyerek kişisel yetenek kütüphanenizi oluşturmaya başlayın.</p><button className="outline-btn" onClick={() => skillInput.current?.click()}><Plus size={15}/> Skill dosyası ekle</button></div>}
-        </div> : activeNav === "Eklentiler" ? <div className="settings-view sector-view">
-          <div className="settings-heading"><span className="settings-eyebrow">CHAYTON ENTEGRASYON MERKEZİ</span><h1>Eklentiler</h1><p>Harici hesaplarınızı güvenli şekilde bağlayın ve CHAYTON çalışma alanınızla birlikte kullanın.</p></div>
-          <section className="settings-section">
-            <div className="settings-section-title"><div><h2>Geliştirme araçları</h2><p>Kaynak kodu ve proje yönetimi bağlantıları.</p></div></div>
-            <article className="settings-plan-card">
-              <div className="settings-plan-icon"><Github size={25}/></div>
-              <div className="settings-plan-copy"><span>GITHUB • KAYNAK KOD YÖNETİMİ</span><strong>GitHub</strong><small>{githubConnected ? "GitHub hesabınız CHAYTON hesabınıza bağlı." : "Depolarınıza erişmek için GitHub hesabınızı bağlayın."}</small></div>
-              <button className="outline-btn" disabled={githubBusy || !supabaseConfigured || !authUser} onClick={() => githubConnected ? void disconnectGithub() : void connectGithub()}>{githubBusy ? "İşleniyor…" : githubConnected ? "Bağlantıyı kes" : "GitHub'ı bağla"}</button>
-            </article>
-            {!authUser && <p className="empty-state">GitHub bağlantısı için önce CHAYTON hesabınıza giriş yapın.</p>}
-            <p className="settings-section-note">İzinler GitHub'ın güvenli OAuth ekranında onaylanır. CHAYTON, GitHub parolanızı istemez. Bağlantıyı istediğiniz zaman kaldırabilirsiniz.</p>
+        </div> : activeNav === "Eklentiler" ? <div className="settings-view integrations-view">
+          <div className="settings-heading"><span className="settings-eyebrow">CHAYTON INTEGRATION HUB</span><h1>Bağlı Hesaplar</h1><p>Geliştirme, tasarım, iletişim ve iş araçlarınızı CHAYTON'a bağlayın. Her bağlantı yalnızca sizin verdiğiniz izinlerle çalışır.</p></div>
+          <div className="integration-security-note"><ShieldCheck size={19}/><span><strong>Hesap güvenliği</strong><small>Şifrelerinizi CHAYTON ile paylaşmazsınız. Yetkiler servislerin kendi onay ekranlarında verilir ve bağlantılarınızı istediğiniz zaman kaldırabilirsiniz.</small></span></div>
+          <section className="integration-category">
+            <div className="integration-category-heading"><div><h2>Geliştirme ve bulut</h2><p>Kaynak kodu, veritabanı, barındırma ve dağıtım.</p></div><span>9 servis</span></div>
+            <div className="integration-grid">
+              {[
+                {name:"GitHub",mark:"GH",desc:"Repository, branch, commit ve kod inceleme.",status:githubConnected?"Hesap bağlı":"Hesap bağlantısı",kind:"github"},
+                {name:"GitLab",mark:"GL",desc:"Projeler, merge request ve CI/CD.",status:"Yakında"},
+                {name:"Vercel",mark:"▲",desc:"Projeler, deployment ve domain yönetimi.",status:"Yakında"},
+                {name:"Cloudflare",mark:"CF",desc:"Workers, Pages, DNS ve güvenlik.",status:"Yakında"},
+                {name:"AWS",mark:"AWS",desc:"Bulut kaynakları ve dağıtım servisleri.",status:"Yakında"},
+                {name:"Supabase",mark:"SB",desc:"Projeler, veritabanı, Auth ve Storage.",status:"Yakında"},
+                {name:"Firebase",mark:"FB",desc:"Uygulama servisleri, veritabanı ve hosting.",status:"Yakında"},
+                {name:"Neon",mark:"NE",desc:"Serverless PostgreSQL veritabanları.",status:"Yakında"},
+                {name:"MongoDB",mark:"MDB",desc:"MongoDB kümeleri ve veritabanları.",status:"Yakında"}
+              ].map((item) => <article className="integration-card" key={item.name}><div className="integration-card-top"><span className="integration-mark">{item.mark}</span><span className={item.kind==="github"&&githubConnected?"integration-status connected":"integration-status"}>{item.status}</span></div><strong>{item.name}</strong><p>{item.desc}</p>{item.kind==="github"?<button className="outline-btn" disabled={githubBusy||!supabaseConfigured||!authUser} onClick={()=>githubConnected?void disconnectGithub():void connectGithub()}>{githubBusy?"İşleniyor…":githubConnected?"Bağlantıyı kes":"GitHub hesabını bağla"}</button>:<button className="integration-soon" disabled>Yakında</button>}</article>)}
+            </div>
           </section>
+          <section className="integration-category">
+            <div className="integration-category-heading"><div><h2>Proje ve ekip yönetimi</h2><p>Görevler, dokümantasyon ve ekip koordinasyonu.</p></div><span>3 servis</span></div>
+            <div className="integration-grid">
+              {[
+                {name:"Jira",mark:"JR",desc:"İş takibi, sprint ve issue yönetimi."},
+                {name:"Linear",mark:"LI",desc:"Yazılım ekipleri için görev ve roadmap."},
+                {name:"Notion",mark:"NO",desc:"Dokümanlar, bilgi tabanı ve çalışma alanları."}
+              ].map((item)=><article className="integration-card" key={item.name}><div className="integration-card-top"><span className="integration-mark">{item.mark}</span><span className="integration-status">Yakında</span></div><strong>{item.name}</strong><p>{item.desc}</p><button className="integration-soon" disabled>Yakında</button></article>)}
+            </div>
+          </section>
+          <section className="integration-category">
+            <div className="integration-category-heading"><div><h2>Tasarım ve iletişim</h2><p>Tasarım dosyaları, mesajlaşma ve ofis araçları.</p></div><span>5 servis</span></div>
+            <div className="integration-grid">
+              {[
+                {name:"Figma",mark:"FG",desc:"Tasarım dosyaları, yorumlar ve prototipler."},
+                {name:"Slack",mark:"SL",desc:"Ekip mesajları ve bildirimler."},
+                {name:"Discord",mark:"DC",desc:"Topluluk ve ekip iletişimi."},
+                {name:"Google Workspace",mark:"GW",desc:"Drive, Docs, Sheets ve Calendar."},
+                {name:"Microsoft 365",mark:"M365",desc:"OneDrive, Word, Excel ve Outlook."}
+              ].map((item)=><article className="integration-card" key={item.name}><div className="integration-card-top"><span className="integration-mark">{item.mark}</span><span className="integration-status">Yakında</span></div><strong>{item.name}</strong><p>{item.desc}</p><button className="integration-soon" disabled>Yakında</button></article>)}
+            </div>
+          </section>
+          <section className="integration-category">
+            <div className="integration-category-heading"><div><h2>Ticaret ve otomasyon</h2><p>Ödeme, mağaza, CRM ve iş akışı otomasyonu.</p></div><span>6 servis</span></div>
+            <div className="integration-grid">
+              {[
+                {name:"Stripe",mark:"ST",desc:"Ödeme, abonelik ve faturalama."},
+                {name:"Shopify",mark:"SH",desc:"Ürün, sipariş ve mağaza yönetimi."},
+                {name:"WooCommerce",mark:"WC",desc:"WordPress e-ticaret mağazaları."},
+                {name:"HubSpot",mark:"HS",desc:"CRM, müşteri ve pazarlama süreçleri."},
+                {name:"Salesforce",mark:"SF",desc:"CRM ve satış operasyonları."},
+                {name:"n8n",mark:"n8n",desc:"Özel iş akışları ve entegrasyon otomasyonu."},
+                {name:"Zapier",mark:"ZP",desc:"Uygulamalar arası otomasyon."}
+              ].map((item)=><article className="integration-card" key={item.name}><div className="integration-card-top"><span className="integration-mark">{item.mark}</span><span className="integration-status">Yakında</span></div><strong>{item.name}</strong><p>{item.desc}</p><button className="integration-soon" disabled>Yakında</button></article>)}
+            </div>
+          </section>
+          {!authUser&&<p className="empty-state">Hesap bağlamak için önce CHAYTON hesabınıza giriş yapın.</p>}
+          <p className="settings-section-note">Not: GitHub hesabı bağlantısı şu anda CHAYTON kimliğine bağlama akışını kullanır. Repository seçimi ve kod üzerinde işlem yapabilmek için ayrıca GitHub App yetkilendirmesi kurulmalıdır. Diğer servis kartları entegrasyon kataloğudur; henüz canlı bağlantı sunmaz.</p>
         </div> : activeNav === "Sektörel Eklentiler" ? <div className="settings-view sector-view">
           <div className="settings-heading"><span className="settings-eyebrow">CHAYTON EKLENTİ MARKETİ</span><h1>Sektörel eklentiler</h1><p>İşletmenizin sektörüne özel araçları ve çalışma akışlarını tek yerde keşfedin.</p></div>
           <div className="sector-grid">
