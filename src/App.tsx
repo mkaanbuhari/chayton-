@@ -4,7 +4,7 @@ import {
   Coins, Crown, Download, FileText, Folder, FolderOpen, Home, Library, Maximize2,
   Menu, MessageSquare, Mic, MoreHorizontal, Paperclip, PanelRightClose, Plus,
   Puzzle, RefreshCw, Send, Settings, ShieldCheck, Smartphone, Sparkles, Terminal,
-  Upload, Users, WandSparkles, X, Monitor, ClipboardList, ChartNoAxesColumnIncreasing
+  Upload, Users, WandSparkles, X, Monitor, ClipboardList, BarChart3
 } from "lucide-react";
 
 type Role = "pia" | "user";
