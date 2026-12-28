@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { supabase, supabaseConfigured } from "./lib/supabase";
 import {
-  Bird, BriefcaseBusiness, Check, ChevronDown, ChevronRight, CircleHelp, Code2,
+  Bird, BriefcaseBusiness, Check, ChevronDown, ChevronRight, CircleHelp, Code2, Github,
   Coins, Crown, Download, FileText, Folder, FolderOpen, Home, Library, Maximize2,
   Menu, MessageSquare, Mic, MoreHorizontal, Paperclip, PanelRightClose, Plus,
   Puzzle, RefreshCw, Send, Settings, ShieldCheck, Smartphone, Sparkles, Terminal,
@@ -38,6 +38,8 @@ function App() {
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
+  const [githubConnected, setGithubConnected] = useState(false);
+  const [githubBusy, setGithubBusy] = useState(false);
   const [authError, setAuthError] = useState("");
   const [projectIds, setProjectIds] = useState<Record<string, string>>({});
   const [subscription, setSubscription] = useState<{plan_code:string;status:string}|null>(null);
@@ -75,6 +77,7 @@ function App() {
   }, []);
 
   useEffect(() => { if (authUser) void loadSkillFiles(); else setSkillFiles([]); }, [authUser?.id]);
+  useEffect(() => { if (authUser && activeNav === "Eklentiler") void refreshGithubConnection(); }, [authUser?.id, activeNav]);
   useEffect(() => { if (authUser && activeNav === "Kitaplık") void loadLibrary(); }, [authUser?.id, activeNav]);
 
   useEffect(() => {
@@ -137,6 +140,33 @@ function App() {
     }
   };
   const signOut = async () => { if (supabase) { const { error } = await supabase.auth.signOut(); if (error) addNotice(error.message); else addNotice("Oturum kapatıldı."); } };
+  const refreshGithubConnection = async () => {
+    if (!supabase || !authUser) { setGithubConnected(false); return; }
+    const { data, error } = await supabase.auth.getUser();
+    if (error) { addNotice("GitHub bağlantı durumu alınamadı: " + error.message); return; }
+    setGithubConnected(Boolean(data.user?.identities?.some((identity) => identity.provider === "github")));
+  };
+  const connectGithub = async () => {
+    if (!supabase || !authUser) { addNotice("GitHub'ı bağlamak için önce CHAYTON hesabınıza giriş yapın."); return; }
+    setGithubBusy(true);
+    const { data, error } = await supabase.auth.linkIdentity({
+      provider: "github",
+      options: { redirectTo: window.location.origin }
+    });
+    if (error) { setGithubBusy(false); addNotice("GitHub bağlantısı başlatılamadı: " + error.message); return; }
+    if (data.url) window.location.assign(data.url);
+  };
+  const disconnectGithub = async () => {
+    if (!supabase) return;
+    setGithubBusy(true);
+    const { data, error: userError } = await supabase.auth.getUser();
+    const identity = data.user?.identities?.find((item) => item.provider === "github");
+    if (userError || !identity) { setGithubBusy(false); addNotice(userError?.message ?? "Bağlı GitHub hesabı bulunamadı."); return; }
+    const { error } = await supabase.auth.unlinkIdentity(identity);
+    setGithubBusy(false);
+    if (error) addNotice("GitHub bağlantısı kaldırılamadı: " + error.message);
+    else { setGithubConnected(false); addNotice("GitHub hesabının CHAYTON bağlantısı kaldırıldı."); }
+  };
   const sendMessage = async () => {
     const value = draft.trim();
     if (!value) return;
@@ -428,6 +458,18 @@ function App() {
           <div className="skills-toolbar"><div><strong>Skill dosyalarım</strong><span>.md formatı · Özel kullanıcı alanınız</span></div><button className="outline-btn" onClick={() => skillInput.current?.click()}><Plus size={16}/> Skill dosyası ekle</button><input ref={skillInput} type="file" accept=".md,text/markdown" multiple hidden onChange={(e) => { void uploadSkillFiles(e.target.files); e.currentTarget.value=""; }}/></div>
           <div className="skills-guidance"><strong>Skill dosyası nasıl hazırlanır?</strong><p>Her dosyada Skill’in adı, açıklaması, kullanım yönergeleri ve gerekiyorsa örnekler bulunmalıdır. Önerilen dosya adı: <code>SKILL.md</code>.</p></div>
           {skillsLoading ? <div className="empty-state">Yetenek dosyaları yükleniyor…</div> : skillFiles.length ? <div className="skills-list">{skillFiles.map((file) => <div className="skill-file-row" key={file.name}><div className="skill-file-icon"><FileText size={19}/></div><div className="skill-file-info"><strong>{file.name}</strong><small>{file.metadata?.size ? Math.max(1, Math.round(file.metadata.size / 1024)) + " KB" : "Markdown Skill dosyası"}</small></div><button className="icon-btn" onClick={() => void openSkillFile(file.name)} title="Dosyayı aç"><Download size={17}/></button><button className="icon-btn" onClick={() => void deleteSkillFile(file.name)} title="Dosyayı sil"><X size={17}/></button></div>)}</div> : <div className="empty-state skills-empty"><FileText size={30}/><strong>Henüz Skill dosyanız yok</strong><p>İlk .md dosyanızı ekleyerek kişisel yetenek kütüphanenizi oluşturmaya başlayın.</p><button className="outline-btn" onClick={() => skillInput.current?.click()}><Plus size={15}/> Skill dosyası ekle</button></div>}
+        </div> : activeNav === "Eklentiler" ? <div className="settings-view sector-view">
+          <div className="settings-heading"><span className="settings-eyebrow">CHAYTON ENTEGRASYON MERKEZİ</span><h1>Eklentiler</h1><p>Harici hesaplarınızı güvenli şekilde bağlayın ve CHAYTON çalışma alanınızla birlikte kullanın.</p></div>
+          <section className="settings-section">
+            <div className="settings-section-title"><div><h2>Geliştirme araçları</h2><p>Kaynak kodu ve proje yönetimi bağlantıları.</p></div></div>
+            <article className="settings-plan-card">
+              <div className="settings-plan-icon"><Github size={25}/></div>
+              <div className="settings-plan-copy"><span>GITHUB • KAYNAK KOD YÖNETİMİ</span><strong>GitHub</strong><small>{githubConnected ? "GitHub hesabınız CHAYTON hesabınıza bağlı." : "Depolarınıza erişmek için GitHub hesabınızı bağlayın."}</small></div>
+              <button className="outline-btn" disabled={githubBusy || !supabaseConfigured || !authUser} onClick={() => githubConnected ? void disconnectGithub() : void connectGithub()}>{githubBusy ? "İşleniyor…" : githubConnected ? "Bağlantıyı kes" : "GitHub'ı bağla"}</button>
+            </article>
+            {!authUser && <p className="empty-state">GitHub bağlantısı için önce CHAYTON hesabınıza giriş yapın.</p>}
+            <p className="settings-section-note">İzinler GitHub'ın güvenli OAuth ekranında onaylanır. CHAYTON, GitHub parolanızı istemez. Bağlantıyı istediğiniz zaman kaldırabilirsiniz.</p>
+          </section>
         </div> : activeNav === "Sektörel Eklentiler" ? <div className="settings-view sector-view">
           <div className="settings-heading"><span className="settings-eyebrow">CHAYTON EKLENTİ MARKETİ</span><h1>Sektörel eklentiler</h1><p>İşletmenizin sektörüne özel araçları ve çalışma akışlarını tek yerde keşfedin.</p></div>
           <div className="sector-grid">
