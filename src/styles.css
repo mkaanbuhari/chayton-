@@ -293,3 +293,6 @@
 .project-settings-actions button:hover{background:#f3f6fc;border-color:#dce5f5}
 .project-settings-actions button.danger{color:#d04444}
 .project-settings-actions button.danger:hover{background:#fff3f3;border-color:#f5d5d5}
+
+/* Keep project overflow controls visible; account area has no overflow control. */
+.project-more-btn{opacity:1;visibility:visible;}
