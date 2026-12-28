@@ -121,3 +121,18 @@
 .project-menu-trigger:hover,.project-menu-trigger[aria-expanded="true"]{background:#dceaff;color:#075bdc}
 .project-item{min-width:0}
 .project-dropdown{min-width:205px}
+
+
+/* When the right tools panel is closed, let the conversation take the full workspace. */
+.preview-hidden{grid-template-columns:220px minmax(0,1fr)!important}
+.preview-hidden .chat-panel{grid-column:2 / -1!important}
+.preview-hidden .workbench-panel{display:none!important}
+.preview-hidden .project-tools-panel{display:none!important}
+@media(max-width:1000px){
+  .preview-hidden{grid-template-columns:190px minmax(0,1fr)!important}
+  .preview-hidden .chat-panel{grid-column:2 / -1!important}
+}
+@media(max-width:760px){
+  .preview-hidden{grid-template-columns:minmax(0,1fr)!important}
+  .preview-hidden .chat-panel{grid-column:1!important}
+}
