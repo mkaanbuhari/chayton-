@@ -97,10 +97,15 @@ function App() {
           <button className="nav-link" onClick={() => setToolsOpen(!toolsOpen)}><WandSparkles/>Araçlar{toolsOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
           {toolsOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Görsel araçları")}>Görsel araçları</button><button onClick={() => setActiveNav("Geliştirici araçları")}>Geliştirici araçları</button></div>}
         </nav>
+        <div className="project-section">
+          <div className="project-section-heading"><span>PROJELERİM</span><button className="new-project-btn" onClick={() => { setProjectInput(""); setShowProjectInput(true); }} aria-label="Yeni proje"><Plus size={17}/></button></div>
+          {showProjectInput && <div className="project-create-row"><input autoFocus value={projectInput} onChange={(e) => setProjectInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") addProject(); if (e.key === "Escape") setShowProjectInput(false); }} placeholder="Proje adı..."/><button onClick={addProject} aria-label="Projeyi oluştur"><Check size={15}/></button></div>}
+          <div className="project-list">{projects.map((project) => <button key={project} className={"project-item " + (activeProject === project ? "selected" : "")} onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); }}><Folder size={16}/><span>{project}</span></button>)}</div>
+        </div>
         <div className="sidebar-bottom">
           <button className="profile-card" onClick={() => setActiveNav("Kullanıcı profili")}>
             <span className="profile-avatar"><Users size={20}/></span>
-            <span className="profile-meta"><strong>Kullanıcı</strong><small><span className="plan-dot"/> PRO Plan</small></span>
+            <span className="profile-meta"><strong>Kullanıcı</strong><small>Hesap ve tercihler</small></span>
             <ChevronDown size={16}/>
           </button>
           <button className={"settings-link " + (activeNav === "Ayarlar" ? "active" : "")} onClick={() => setActiveNav("Ayarlar")}><Settings/>Ayarlar</button>
@@ -110,6 +115,22 @@ function App() {
       {mobileNavOpen && <button className="mobile-scrim" onClick={() => setMobileNavOpen(false)} aria-label="Menüyü kapat"/>}
 
       <section className="conversation-panel">
+        {activeNav === "Ayarlar" ? <div className="settings-view">
+          <div className="settings-heading"><span className="settings-eyebrow">HESAP YÖNETİMİ</span><h1>Ayarlar</h1><p>Planınızı, kredi kullanımınızı ve hesap tercihlerinizi yönetin.</p></div>
+          <section className="settings-section">
+            <div className="settings-section-title"><div><h2>Planım</h2><p>Mevcut abonelik ve paket bilgileriniz.</p></div><span className="settings-status">Aktif</span></div>
+            <div className="settings-plan-card"><div className="settings-plan-icon"><Crown size={24}/></div><div className="settings-plan-copy"><span>MEVCUT PLAN</span><strong>PRO Plan</strong><small>Ücretlendirme ve plan yükseltme seçenekleri</small></div><button className="outline-btn" onClick={() => addNotice("Plan yönetimi henüz faturalandırma servisine bağlı değil.")}>Planı yönet <ChevronRight size={15}/></button></div>
+          </section>
+          <section className="settings-section">
+            <div className="settings-section-title"><div><h2>Kredi skoru ve bakiyesi</h2><p>Kullanılabilir krediniz ve dönem kullanımınız.</p></div></div>
+            <div className="credit-settings-card"><div className="credit-score-top"><div><span>KULLANILABİLİR KREDİ</span><strong>24.680 <small>/ 50.000</small></strong></div><div className="credit-score-number"><Coins size={20}/><b>49,36%</b><small>Kredi seviyesi</small></div></div><div className="credit-settings-track"><span/></div><div className="credit-settings-foot"><span>24.680 kredi kullanılabilir</span><span>50.000 kredi toplam</span></div></div>
+          </section>
+          <section className="settings-section">
+            <div className="settings-section-title"><div><h2>Hesap tercihleri</h2><p>Kişisel çalışma alanı ayarlarınız.</p></div></div>
+            <div className="settings-preference-row"><span className="preference-icon"><Users size={18}/></span><span><strong>Kullanıcı profili</strong><small>Profil ve hesap bilgileri</small></span><button className="icon-btn" onClick={() => addNotice("Profil ayarları yakında etkinleştirilecek.")}><ChevronRight/></button></div>
+            <div className="settings-preference-row"><span className="preference-icon"><ShieldCheck size={18}/></span><span><strong>Güvenlik ve izinler</strong><small>Oturum ve çalışma alanı güvenliği</small></span><button className="icon-btn" onClick={() => addNotice("Güvenlik ayarları yakında etkinleştirilecek.")}><ChevronRight/></button></div>
+          </section>
+        </div> : <>
         <header className="work-header">
           <button className="mobile-menu icon-btn" onClick={() => setMobileNavOpen(true)} aria-label="Menüyü aç"><Menu/></button>
           <div className="work-tabs" role="tablist" aria-label="Çalışma alanı sekmeleri">
@@ -160,6 +181,7 @@ function App() {
         {workTab === "Görevler" && <div className="tab-content"><div className="section-title"><div><h2>Görevler</h2><p>Proje çalışma akışının görev görünümü.</p></div><span className="soft-chip">Demo görünümü</span></div><div className="task-list"><div className="task-item"><span className="task-check done"><Check/></span><span><strong>Workspace arayüzünü oluştur</strong><small>Tamamlandı · Arayüz</small></span><span className="task-state done-text">Tamamlandı</span></div><div className="task-item"><span className="task-check done"><Check/></span><span><strong>Üç panelli yerleşimi düzenle</strong><small>Tamamlandı · UI/UX</small></span><span className="task-state done-text">Tamamlandı</span></div><div className="task-item"><span className="task-check active-task"/><span><strong>PIA backend bağlantısı</strong><small>Servis entegrasyonu gerekli</small></span><span className="task-state">Bekliyor</span></div></div></div>}
         {workTab === "Dosyalar" && <div className="tab-content"><div className="section-title"><div><h2>Dosyalar</h2><p>Bu oturumda seçilen dosyalar.</p></div><button className="outline-btn" onClick={() => fileInput.current?.click()}><Upload size={15}/> Dosya ekle</button></div>{fileRows.length ? fileRows.map((file) => <div className="simple-file" key={file.name}><FileText/><strong>{file.name}</strong><small>{file.size}</small></div>) : <div className="empty-state"><FolderOpen size={30}/><strong>Henüz dosya eklenmedi</strong><p>Dosya seçtiğinizde burada listelenecek. Sunucuya yükleme henüz etkin değil.</p><button className="outline-btn" onClick={() => fileInput.current?.click()}><Plus size={15}/> Dosya seç</button></div>}</div>}
         {workTab === "Rapor" && <div className="tab-content"><div className="section-title"><div><h2>Çalışma raporu</h2><p>Mevcut arayüz sürümünün kapsamı.</p></div></div><div className="report-card"><BarChart3/><div><strong>Workspace UI V1</strong><p>Üç panelli arayüz, sohbet görünümü, proje seçimi ve responsive navigasyon.</p><small>Bu rapor gerçek görev telemetrisi veya backend çalışma kaydı değildir.</small></div></div></div>}
+        </>}
       </section>
 
       {previewOpen && <aside className={"output-panel " + (mobileOutputOpen ? "mobile-output-open" : "")}>
@@ -185,7 +207,6 @@ function App() {
       </aside>}
 
       {!previewOpen && <button className="reopen-preview" onClick={() => setPreviewOpen(true)}><PanelRightClose size={17}/> Önizlemeyi aç</button>}
-      <footer className="billing-bar"><div className="billing-spacer"/><div className="plan-pill"><Crown size={19}/> PRO Plan</div><div className="billing-divider"/><div className="credit-info"><Coins size={22}/><strong>Kredi (demo):</strong><b>24.680 / 50.000</b></div><div className="credit-track"><span/></div></footer>
       {!previewOpen && null}
       <button className="mobile-output-trigger" onClick={() => {setPreviewOpen(true);setMobileOutputOpen(true);}}><Monitor size={17}/> Önizleme</button>
       {notice && <div className="toast" role="status">{notice}<button onClick={() => setNotice("")}><X size={14}/></button></div>}
