@@ -13,6 +13,7 @@ type Role = "pia" | "user";
 type Message = { id: string | number; role: Role; text: string; time: string };
 type StoredFile = { name: string; size: number };
 type SkillFile = { name: string; created_at?: string; metadata?: { size?: number } };
+type LibraryFile = { name: string; path: string; size: number; updatedAt?: string };
 type WorkTab = "Sohbet" | "Görevler" | "Dosyalar" | "Rapor";
 type OutputTab = "Önizleme" | "Kod" | "Dosyalar" | "Terminal";
 
@@ -52,6 +53,9 @@ function App() {
   const [files, setFiles] = useState<StoredFile[]>([]);
   const [skillFiles, setSkillFiles] = useState<SkillFile[]>([]);
   const [skillsLoading, setSkillsLoading] = useState(false);
+  const [libraryFiles, setLibraryFiles] = useState<LibraryFile[]>([]);
+  const [libraryLoading, setLibraryLoading] = useState(false);
+  const libraryInput = useRef<HTMLInputElement>(null);
   const skillInput = useRef<HTMLInputElement>(null);
   const [html, setHtml] = useState<string | null>(null);
   const [terminalInput, setTerminalInput] = useState("");
@@ -65,6 +69,7 @@ function App() {
   }, []);
 
   useEffect(() => { if (authUser) void loadSkillFiles(); else setSkillFiles([]); }, [authUser?.id]);
+  useEffect(() => { if (authUser && activeNav === "Kitaplık") void loadLibrary(); }, [authUser?.id, activeNav]);
 
   useEffect(() => {
     if (!supabase || !authUser) { setProjects([]); setProjectIds({}); setMessages([]); return; }
@@ -281,6 +286,69 @@ function App() {
     await loadSkillFiles();
     addNotice("Skill dosyası silindi.");
   };
+  const libraryQuotaGb = useMemo(() => {
+    const plan = (subscription?.plan_code ?? "free").toLowerCase();
+    if (plan.includes("enterprise")) return 1000;
+    if (plan.includes("business")) return 200;
+    if (plan.includes("pro")) return 50;
+    if (plan.includes("starter")) return 10;
+    return 1;
+  }, [subscription?.plan_code]);
+  const loadLibrary = async () => {
+    if (!supabase || !authUser) return;
+    setLibraryLoading(true);
+    const root = `${authUser.id}/library`;
+    const collected: LibraryFile[] = [];
+    const walk = async (folder: string): Promise<void> => {
+      const { data, error } = await supabase!.storage.from("project-files").list(folder, { limit: 1000, sortBy: { column: "name", order: "asc" } });
+      if (error) throw error;
+      for (const item of data ?? []) {
+        if (!item.name || item.name.startsWith(".")) continue;
+        const path = `${folder}/${item.name}`;
+        if (item.id === null) await walk(path);
+        else collected.push({ name: item.name, path, size: Number(item.metadata?.size ?? 0), updatedAt: item.updated_at ?? item.created_at });
+      }
+    };
+    try {
+      await walk(root);
+      setLibraryFiles(collected.sort((x,y) => (y.updatedAt ?? "").localeCompare(x.updatedAt ?? "")));
+    } catch (error) { addNotice("Kitaplık yüklenemedi: " + (error instanceof Error ? error.message : "Bilinmeyen hata")); }
+    finally { setLibraryLoading(false); }
+  };
+  const libraryUsedBytes = libraryFiles.reduce((sum, file) => sum + file.size, 0);
+  const libraryQuotaBytes = libraryQuotaGb * 1024 * 1024 * 1024;
+  const uploadLibraryFiles = async (list: FileList | null) => {
+    if (!list || !supabase || !authUser) { if (list) addNotice("Kitaplığa dosya eklemek için giriş yapmalısınız."); return; }
+    const selected = Array.from(list);
+    let uploaded = 0;
+    for (const file of selected) {
+      const isImage = file.type.startsWith("image/");
+      const isZip = file.name.toLowerCase().endsWith(".zip") || file.type === "application/zip" || file.type === "application/x-zip-compressed";
+      if (!isImage && !isZip) { addNotice(`${file.name}: Yalnızca görsel ve ZIP dosyaları kabul edilir.`); continue; }
+      const currentBytes = libraryFiles.reduce((sum, item) => sum + item.size, 0);
+      if (currentBytes + file.size > libraryQuotaBytes) { addNotice("Depolama kotanız dolacak. Paketinize ait alanı yükseltin veya dosya silin."); break; }
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = `${authUser.id}/library/${Date.now()}-${crypto.randomUUID()}-${safeName}`;
+      const { error } = await supabase.storage.from("project-files").upload(path, file, { contentType: file.type || "application/zip", upsert: false });
+      if (error) { addNotice(`${file.name} yüklenemedi: ${error.message}`); continue; }
+      uploaded++;
+    }
+    await loadLibrary();
+    if (uploaded) addNotice(`${uploaded} dosya Kitaplık'a eklendi.`);
+  };
+  const downloadLibraryFile = async (file: LibraryFile) => {
+    if (!supabase) return;
+    const { data, error } = await supabase.storage.from("project-files").createSignedUrl(file.path, 60);
+    if (error || !data?.signedUrl) { addNotice("Dosya bağlantısı oluşturulamadı: " + (error?.message ?? "Bilinmeyen hata")); return; }
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+  };
+  const deleteLibraryFile = async (file: LibraryFile) => {
+    if (!supabase) return;
+    const { error } = await supabase.storage.from("project-files").remove([file.path]);
+    if (error) { addNotice("Dosya silinemedi: " + error.message); return; }
+    await loadLibrary();
+    addNotice("Dosya Kitaplık'tan silindi.");
+  };
   const fileRows = useMemo(() => files.map((file) => ({ name: file.name, size: Math.max(1, Math.round(file.size / 1024)) + " KB" })), [files]);
   const runTerminalLine = () => {
     if (!terminalInput.trim()) return;
@@ -311,7 +379,7 @@ function App() {
         <nav className="primary-nav">
           <button className="nav-link nav-new-chat" onClick={() => { setActiveNav("Çalışma Alanı"); setWorkTab("Sohbet"); setDraft(""); setMobileNavOpen(false); }}><Plus/>Yeni sohbet</button>
           <button className="nav-link" onClick={() => setLibraryOpen(!libraryOpen)}><Library/><span>Kütüphane</span>{libraryOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
-          {libraryOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Dosyalar")}>Dosyalarım</button><button onClick={() => setActiveNav("Şablonlar")}>Şablonlar</button></div>}
+          {libraryOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Kitaplık")}>Kitaplık</button><button onClick={() => setActiveNav("Dosyalar")}>Dosyalarım</button><button onClick={() => setActiveNav("Şablonlar")}>Şablonlar</button></div>}
           <button className={"nav-link " + (activeNav === "Eklentiler" ? "active" : "")} onClick={() => setActiveNav("Eklentiler")}><Puzzle/>Eklentiler</button>
           {activeNav === "Eklentiler" && <div className="sub-nav"><button onClick={() => setActiveNav("Sektörel Eklentiler")}>Sektörel eklentiler</button></div>}
           <button className={"nav-link " + (activeNav === "Daha fazla" ? "active" : "")} onClick={() => setToolsOpen(!toolsOpen)}><MoreHorizontal/>Daha fazla{toolsOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
@@ -365,7 +433,12 @@ function App() {
       {mobileNavOpen && <button className="mobile-scrim" onClick={() => setMobileNavOpen(false)} aria-label="Menüyü kapat"/>}
 
       <section className="conversation-panel">
-        {activeNav === "Yetenekler" ? <div className="settings-view skills-view">
+        {activeNav === "Kitaplık" ? <div className="settings-view library-view">
+          <div className="settings-heading"><span className="settings-eyebrow">CHAYTON LIBRARY</span><h1>Kitaplık</h1><p>Ürettiğiniz görselleri, ZIP arşivlerini ve dışa aktardığınız çalışmaları güvenle saklayın.</p></div>
+          <div className="library-storage-card"><div className="library-storage-top"><div><span>DEPOLAMA KULLANIMI</span><strong>{(libraryUsedBytes / (1024 ** 3)).toFixed(2)} GB <small>/ {libraryQuotaGb} GB</small></strong></div><span className="library-plan-label">{subscription?.plan_code?.toUpperCase() ?? "FREE"} PAKET</span></div><div className="library-storage-track"><span style={{width:`${Math.min(100, libraryUsedBytes / libraryQuotaBytes * 100)}%`}}/></div><small>{Math.max(0, (libraryQuotaBytes-libraryUsedBytes)/(1024**3)).toFixed(2)} GB kullanılabilir alan</small></div>
+          <div className="library-toolbar"><div><strong>Dosyalarım</strong><span>Görseller ve ZIP arşivleri</span></div><button className="outline-btn" onClick={() => libraryInput.current?.click()}><Plus size={16}/> Dosya ekle</button><input ref={libraryInput} type="file" accept="image/*,.zip,application/zip" multiple hidden onChange={(e) => { void uploadLibraryFiles(e.target.files); e.currentTarget.value=""; }}/></div>
+          {libraryLoading ? <div className="empty-state">Kitaplık yükleniyor…</div> : libraryFiles.length ? <div className="library-file-list">{libraryFiles.map((file) => <div className="library-file-row" key={file.path}><div className="library-file-icon">{/\.zip$/i.test(file.name) ? <Folder size={20}/> : <FileText size={20}/>}</div><div className="library-file-info"><strong>{file.name}</strong><small>{(file.size/(1024*1024)).toFixed(2)} MB · {/\.zip$/i.test(file.name) ? "ZIP arşivi" : "Görsel"}</small></div><button className="icon-btn" onClick={() => void downloadLibraryFile(file)} title="İndir"><Download size={17}/></button><button className="icon-btn" onClick={() => void deleteLibraryFile(file)} title="Sil"><X size={17}/></button></div>)}</div> : <div className="empty-state library-empty"><Library size={32}/><strong>Kitaplığınız henüz boş</strong><p>Ürettiğiniz görselleri ve ZIP dosyalarınızı burada saklayabilirsiniz.</p><button className="outline-btn" onClick={() => libraryInput.current?.click()}><Plus size={15}/> İlk dosyayı ekle</button></div>}
+        </div> : activeNav === "Yetenekler" ? <div className="settings-view skills-view">
           <div className="settings-heading"><span className="settings-eyebrow">CHAYTON SKILLS HUB</span><h1>Yetenekler</h1><p>CHAYTON’un görevlerde kullanabileceği Skill dosyalarını yönetin. Her Skill, yönergelerini içeren bir Markdown dosyasıdır.</p></div>
           <div className="skills-toolbar"><div><strong>Skill dosyalarım</strong><span>.md formatı · Özel kullanıcı alanınız</span></div><button className="outline-btn" onClick={() => skillInput.current?.click()}><Plus size={16}/> Skill dosyası ekle</button><input ref={skillInput} type="file" accept=".md,text/markdown" multiple hidden onChange={(e) => { void uploadSkillFiles(e.target.files); e.currentTarget.value=""; }}/></div>
           <div className="skills-guidance"><strong>Skill dosyası nasıl hazırlanır?</strong><p>Her dosyada Skill’in adı, açıklaması, kullanım yönergeleri ve gerekiyorsa örnekler bulunmalıdır. Önerilen dosya adı: <code>SKILL.md</code>.</p></div>
