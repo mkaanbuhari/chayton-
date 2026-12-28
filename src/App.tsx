@@ -76,7 +76,8 @@ function App() {
       setArchivedProjects(rows.filter((row) => row.status === "archived").map((row) => row.name));
       setProjectIds(Object.fromEntries(rows.map((row) => [row.name, row.id])));
       setPinnedProjects(rows.filter((row) => row.pinned_at).map((row) => row.name));
-      setActiveProject((current) => activeRows.some((row) => row.name === current) ? current : activeRows[0]?.name ?? "");
+      const requestedProject = new URLSearchParams(window.location.search).get("project");
+      setActiveProject((current) => activeRows.some((row) => row.name === current) ? current : activeRows.find((row) => row.name === requestedProject)?.name ?? activeRows[0]?.name ?? "");
       setSubscription(subscriptionResult.data ?? null);
       setWallet(walletResult.data ?? null);
       await supabase!.from("user_profiles").upsert({ user_id: authUser.id, display_name: authUser.email?.split("@")[0] ?? "Kullanıcı", locale: "tr", timezone: "Europe/Istanbul" }, { onConflict: "user_id", ignoreDuplicates: true });
@@ -132,7 +133,7 @@ function App() {
   const copyProjectLink = async (name: string) => {
     try {
       await navigator.clipboard.writeText(projectLink(name));
-      addNotice("Proje bağlantısı kopyalandı.");
+      addNotice("Bağlantı kopyalandı. Bu adres yalnızca hesabınıza giriş yaptıktan sonra kendi projenizi açar; başkasına erişim izni vermez.");
     } catch {
       addNotice("Bağlantı kopyalanamadı. Tarayıcı pano iznini kontrol edin.");
     }
@@ -141,10 +142,10 @@ function App() {
   const shareProject = async (name: string) => {
     const url = projectLink(name);
     try {
-      if (navigator.share) await navigator.share({ title: name, text: "CHAYTON proje bağlantısı", url });
+      if (navigator.share) await navigator.share({ title: name, text: "CHAYTON proje bağlantısı (erişim için kendi hesabınızla giriş gerekir)", url });
       else {
         await navigator.clipboard.writeText(url);
-        addNotice("Paylaşım desteklenmiyor; proje bağlantısı kopyalandı.");
+        addNotice("Bağlantı kopyalandı. Bu işlem proje erişim izni oluşturmaz.");
       }
     } catch (error) {
       if (error instanceof Error && error.name !== "AbortError") addNotice("Proje paylaşımı başlatılamadı.");
