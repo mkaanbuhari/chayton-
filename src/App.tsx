@@ -24,6 +24,15 @@ function App() {
   const [workTab, setWorkTab] = useState<WorkTab>("Sohbet");
   const [outputTab, setOutputTab] = useState<OutputTab>("Önizleme");
   const [draft, setDraft] = useState("");
+  const [computerPermissionsOpen, setComputerPermissionsOpen] = useState(false);
+  const [computerPermissions, setComputerPermissions] = useState({
+    readFiles: false,
+    editFiles: false,
+    deleteFiles: false,
+    terminal: false,
+    projectAccess: false,
+    network: false
+  });
   const [messages, setMessages] = useState<Message[]>([]);
   const [authUser, setAuthUser] = useState<{ id: string; email?: string } | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -502,9 +511,24 @@ function App() {
               <button className="attach-btn" onClick={() => fileInput.current?.click()} aria-label="Dosya ekle"><Plus size={22}/></button>
               <input ref={fileInput} type="file" multiple hidden onChange={(e) => {handleFiles(e.target.files); e.currentTarget.value="";}}/>
               <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={1} placeholder="CHAYTON’a mesaj yazın..." onKeyDown={(e) => {if(e.key==="Enter" && !e.shiftKey && !e.nativeEvent.isComposing){e.preventDefault();sendMessage();}}}/>
+              <button className={"computer-permission-trigger " + (computerPermissionsOpen ? "active" : "")} onClick={() => setComputerPermissionsOpen((open) => !open)} aria-label="Bilgisayar izinlerini yönet" aria-expanded={computerPermissionsOpen} title="Bilgisayar izinleri"><Monitor size={19}/></button>
               <button className="voice-btn" onClick={() => addNotice("Sesli giriş servisi henüz bağlı değil.")} aria-label="Sesli giriş"><Mic size={20}/></button>
               <button className="send-btn" onClick={sendMessage} disabled={!draft.trim()} aria-label="Mesajı gönder"><Send size={20}/></button>
             </div>
+            {computerPermissionsOpen && <section className="computer-permissions-panel" aria-label="Bilgisayar izinleri">
+              <div className="computer-permissions-heading"><div><strong>Bilgisayar izinleri</strong><small>Bu oturum için izinleri seçin. Varsayılan olarak tümü kapalıdır.</small></div><button className="icon-btn" onClick={() => setComputerPermissionsOpen(false)} aria-label="İzin panelini kapat"><X size={16}/></button></div>
+              <div className="computer-permissions-grid">
+                {([
+                  ["readFiles", "Dosyaları okuma"],
+                  ["editFiles", "Dosya oluşturma ve düzenleme"],
+                  ["deleteFiles", "Dosya silme"],
+                  ["terminal", "Terminal komutları"],
+                  ["projectAccess", "Proje klasörlerine erişim"],
+                  ["network", "Ağ erişimi"]
+                ] as const).map(([key, label]) => <label className="computer-permission-option" key={key}><span>{label}</span><input type="checkbox" checked={computerPermissions[key]} onChange={(event) => setComputerPermissions((current) => ({ ...current, [key]: event.target.checked }))}/></label>)}
+              </div>
+              <div className="computer-permissions-note"><ShieldCheck size={15}/> İzinler kapalıyken bu yetkiler verilmez. Gerçek bilgisayar erişimi, güvenli izin servisi bağlandığında etkinleşir.</div>
+            </section>}
             <div className="composer-hint">Enter ile gönder · Shift + Enter ile yeni satır</div>
           </div>
         </>}
