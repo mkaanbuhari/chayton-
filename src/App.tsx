@@ -269,7 +269,6 @@ function App() {
         </div>
         <nav className="primary-nav">
           <button className="nav-link nav-new-chat" onClick={() => { setActiveNav("Çalışma Alanı"); setWorkTab("Sohbet"); setDraft(""); setMobileNavOpen(false); }}><Plus/>Yeni sohbet</button>
-          <button className={"nav-link " + (activeNav === "Çalışma Alanı" ? "active" : "")} onClick={() => { setActiveNav("Çalışma Alanı"); setWorkTab("Sohbet"); }}><Bird/>PIA</button>
           <button className="nav-link" onClick={() => setLibraryOpen(!libraryOpen)}><Library/><span>Kütüphane</span>{libraryOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
           {libraryOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Dosyalar")}>Dosyalarım</button><button onClick={() => setActiveNav("Şablonlar")}>Şablonlar</button></div>}
           <button className={"nav-link " + (activeNav === "Eklentiler" ? "active" : "")} onClick={() => setActiveNav("Eklentiler")}><Puzzle/>Eklentiler</button>
