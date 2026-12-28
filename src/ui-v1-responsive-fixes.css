@@ -1,0 +1,8 @@
+
+/* Keep chat message rows intrinsically sized so role alignment is preserved. */
+.message-row{width:fit-content;max-width:90%;min-width:0}
+.pia-row{margin-right:auto;margin-left:0}
+.user-row{margin-left:auto;margin-right:0;justify-content:flex-end}
+.user-row .message-content{align-items:flex-end}
+@media (max-width:1150px){.message-row{max-width:96%}}
+@media(max-width:760px){.message-row{max-width:96%;width:fit-content}.user-row{margin-left:auto;margin-right:0}.pia-row{margin-left:0;margin-right:auto}}
