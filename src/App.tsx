@@ -445,13 +445,6 @@ function App() {
             <button className={"project-item " + (activeProject === project ? "selected" : "")} onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); setPreviewOpen(false); setMobileOutputOpen(false); setOpenProjectMenu(null); }}><Folder size={16}/><span>{project}</span>{pinnedProjects.includes(project) && <span className="project-pin-mark" title="Sabitlendi">◆</span>}</button>
             <button className="project-more-btn" aria-label={project + " proje ayarları"} title="Proje ayarları" onClick={(event) => { event.stopPropagation(); setProjectSettingsFor(project); setOpenProjectMenu(null); }}><MoreHorizontal size={18}/></button>
           </div>)}</div>
-          {archivedProjects.length > 0 && <div className="archived-projects">
-            <span>ARŞİVLENENLER</span>
-            {archivedProjects.map((project) => <div key={project} className="project-row archived-row">
-              <button className="project-item" onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); setOpenProjectMenu(null); }}><Folder size={16}/><span>{project}</span></button>
-              <button className="project-more-btn" aria-label={project + " proje ayarları"} title="Proje ayarları" onClick={() => setProjectSettingsFor(project)}><MoreHorizontal size={18}/></button>
-            </div>)}
-          </div>}
         </div>
         <div className="sidebar-bottom">
           <div className="profile-menu-wrap">
@@ -463,6 +456,7 @@ function App() {
               
             </div>
             {profileMenuOpen && <div className="profile-dropdown" role="menu">
+              <button role="menuitem" onClick={() => { setProfileMenuOpen(false); setActiveNav("Ayarlar"); }}><Settings size={17}/>Ayarlar</button>
               <button role="menuitem" className="danger" onClick={() => { setProfileMenuOpen(false); void signOut(); }}><X size={17}/>Oturumu kapat</button>
             </div>}
           </div>
@@ -524,6 +518,15 @@ function App() {
             <div className="settings-section-title"><div><h2>Hesap tercihleri</h2><p>Kişisel çalışma alanı ayarlarınız.</p></div></div>
             <div className="settings-preference-row"><span className="preference-icon"><Users size={18}/></span><span><strong>Kullanıcı profili</strong><small>Profil ve hesap bilgileri</small></span><button className="icon-btn" onClick={() => addNotice("Profil ayarları yakında etkinleştirilecek.")}><ChevronRight/></button></div>
             <div className="settings-preference-row"><span className="preference-icon"><ShieldCheck size={18}/></span><span><strong>Güvenlik ve izinler</strong><small>Oturum ve çalışma alanı güvenliği</small></span><button className="icon-btn" onClick={() => addNotice("Güvenlik ayarları yakında etkinleştirilecek.")}><ChevronRight/></button></div>
+          </section>
+          <section className="settings-section">
+            <div className="settings-section-title"><div><h2>Arşivlenen projeler</h2><p>Arşive taşıdığınız sohbetler burada saklanır. İstediğiniz zaman geri yükleyebilirsiniz.</p></div><span className="settings-status">{archivedProjects.length} proje</span></div>
+            {archivedProjects.length > 0 ? <div className="archived-projects settings-archive-list">
+              {archivedProjects.map((project) => <div className="project-row archived-row" key={project}>
+                <div className="project-item"><Folder size={16}/><span>{project}</span></div>
+                <div className="archive-actions"><button className="outline-btn" onClick={() => void restoreProject(project)}>Arşivden çıkar</button><button className="icon-btn danger" title="Kalıcı sil" aria-label={project + " projesini kalıcı sil"} onClick={() => void deleteProject(project)}><X size={17}/></button></div>
+              </div>)}
+            </div> : <div className="empty-state"><Folder size={28}/><strong>Arşiviniz boş</strong><p>Arşive gönderdiğiniz sohbetler burada görünecek.</p></div>}
           </section>
         </div> : <>
         <header className="work-header">
