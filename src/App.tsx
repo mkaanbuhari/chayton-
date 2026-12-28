@@ -52,19 +52,32 @@ function App() {
   const [mobileView, setMobileView] = useState<"chat" | "preview">("chat");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [activeWorkbenchTab, setActiveWorkbenchTab] = useState("giris.js");
-  const [testStatus, setTestStatus] = useState<"idle" | "running" | "passed">("passed");
   const [expandedTools, setExpandedTools] = useState<string[]>(["Proje Bilgisi"]);
-  const [rightPanelOpen, setRightPanelOpen] = useState(true);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [messageFeedback, setMessageFeedback] = useState<Record<string, "like" | "dislike">>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messageEndRef = useRef<HTMLDivElement>(null);
+  const appRootRef = useRef<HTMLElement>(null);
 
   const currentProject = projects.find((p) => p.id === activeProject) ?? projects[0];
   const selectedOutput = files.find((file) => file.id === selectedFile) ?? files[0] ?? null;
 
   useEffect(() => { messageEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages, sending]);
   useEffect(() => { if (!notice) return; const timer = window.setTimeout(() => setNotice(""), 3200); return () => window.clearTimeout(timer); }, [notice]);
+  useEffect(() => {
+    if (!openMenu) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Element && !target.closest(".menu-anchor")) setOpenMenu(null);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setOpenMenu(null); };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [openMenu]);
 
   const addProject = () => {
     const name = projectName.trim();
@@ -120,7 +133,6 @@ function App() {
 
   const panelStyle = undefined;
   const toggleTool = (name: string) => setExpandedTools((items) => items.includes(name) ? items.filter((item) => item !== name) : [...items, name]);
-  const runTests = () => { setTestStatus("running"); window.setTimeout(() => setTestStatus("passed"), 850); };
   const renameProject = (project: Project) => {
     const name = window.prompt("Proje adını değiştir", project.name)?.trim();
     if (!name) return;
@@ -158,8 +170,9 @@ function App() {
   };
 
   return (
-    <main className={`app-shell ${previewOpen ? "" : "preview-hidden"} ${expandedPreview ? "preview-expanded" : ""}`} style={panelStyle}>
+    <main ref={appRootRef} className={`app-shell ${previewOpen ? "" : "preview-hidden"} ${expandedPreview ? "preview-expanded" : ""}`} style={panelStyle}>
       <header className="global-header">
+        <button className="global-nav-toggle mobile-only" onClick={() => setSidebarOpen(true)} aria-label="Ana navigasyonu aç" aria-expanded={sidebarOpen}><Menu size={20} /></button>
         <div className="global-brand"><span className="global-brand-mark"><Bird size={34} strokeWidth={2.1} /></span><strong>CHAYTON</strong><i /><span>AI Web &amp; App Builder</span></div>
         <div className="global-header-actions">
           <button className="global-header-icon" aria-label="Yardım"><CircleHelp size={21} /></button>
@@ -253,8 +266,8 @@ function App() {
         </div>
         <div className="workbench-bottom">
           <section className="terminal-card"><header><strong><CheckCircle2 size={17}/> Çalıştırma Çıktısı</strong><div><button onClick={() => setNotice("Terminal çıktısı temizlendi.")} title="Temizle"><Trash2 size={16}/></button><button title="Genişlet"><Maximize2 size={16}/></button></div></header>
-            <div className="terminal-body"><p>&gt; npm test</p>{testStatus === "running" ? <p className="terminal-running">Testler çalıştırılıyor...</p> : <><p className="terminal-pass">✓ Test çalıştırıldı.</p><p className="terminal-pass">✓ 3 test geçti.</p><p className="terminal-pass">✓ Hata bulunmadı.</p><p className="terminal-time">Süre: 1.24 sn</p></>}</div>
-            <button className="run-tests-button" onClick={runTests} disabled={testStatus === "running"}><FlaskConical size={14}/>{testStatus === "running" ? "Çalıştırılıyor" : "Testleri yeniden çalıştır"}</button>
+            <div className="terminal-body"><p>&gt; npm test</p><p className="terminal-running">Test runner henüz bu arayüze bağlanmadı.</p><p className="terminal-time">Henüz test çalıştırılmadı.</p></div>
+            <button className="run-tests-button" disabled title="Gerçek test altyapısı bağlandığında etkinleşecek"><FlaskConical size={14}/> Test altyapısı bekleniyor</button>
           </section>
           <section className="outputs-card"><header><strong><FolderKanban size={17}/> Çıktılar</strong><button title="Genişlet"><Maximize2 size={16}/></button></header>
             {[{name:"giris.js",meta:"Güncellendi",size:"4 KB",icon:"code"},{name:"test-raporu.html",meta:"Test raporu",size:"18 KB",icon:"doc"},{name:"proje.zip",meta:"Proje paketi",size:"2.4 MB",icon:"zip"}].map((f) => <div className="workspace-output-row" key={f.name}><span className={"output-file-icon "+f.icon}>{f.icon === "code" ? <Code2 size={17}/> : f.icon === "doc" ? <FileText size={17}/> : <Download size={17}/>}</span><strong>{f.name}</strong>{f.name === "giris.js" && <small>Güncellendi</small>}<span className="output-size">{f.size}</span><button title={f.name+" indir"} onClick={() => setNotice(f.name+" indirme işlemi gerçek dosya servisi bağlandığında etkinleşecek.")}><Download size={15}/></button></div>)}
@@ -271,13 +284,13 @@ function App() {
           {[
             {name:"Görevler",icon:CheckCircle2,detail:"3 aktif görev",status:"3"},
             {name:"Ajan Görevleri",icon:Sparkles,detail:"Ajan koordinasyonu hazır",status:"ok"},
-            {name:"Testler",icon:FlaskConical,detail:"3 test geçti · 0 hata",status:testStatus === "passed" ? "ok" : "…"},
+            {name:"Testler",icon:FlaskConical,detail:"Test runner henüz bağlı değil",status:""},
             {name:"Sürüm Geçmişi",icon:History,detail:"Henüz kayıtlı sürüm yok",status:""},
             {name:"Notlar",icon:StickyNote,detail:"Proje notları",status:""},
             {name:"Ayarlar",icon:Settings2,detail:"Proje tercihleri",status:""}
           ].map(({name,icon:Icon,detail,status}) => <section className="tool-accordion" key={name}>
             <button className="tool-accordion-trigger" onClick={() => toggleTool(name)}><span><Icon size={19}/>{name}</span><span className="tool-trigger-right">{status === "ok" ? <CheckCircle2 className="tool-check" size={19}/> : status && status !== "…" ? <b className="task-count">{status}</b> : null}<ChevronRight size={17}/></span></button>
-            {expandedTools.includes(name) && <div className="tool-detail"><p>{detail}</p>{name === "Testler" && <><div className="test-result-line"><CheckCircle2 size={14}/> Giriş doğrulama testi <b>Geçti</b></div><div className="test-result-line"><CheckCircle2 size={14}/> Boş alan kontrolü <b>Geçti</b></div><div className="test-result-line"><CheckCircle2 size={14}/> Yönlendirme testi <b>Geçti</b></div><button className="tool-run-tests" onClick={runTests} disabled={testStatus === "running"}><FlaskConical size={14}/> Testleri çalıştır</button><small>Arayüz örnek verisi; gerçek test runner henüz bağlı değil.</small></>}</div>}
+            {expandedTools.includes(name) && <div className="tool-detail"><p>{detail}</p>{name === "Testler" && <><div className="test-result-line"><Info size={14}/> Henüz test sonucu yok.</div><button className="tool-run-tests" disabled title="Gerçek test altyapısı bağlandığında etkinleşecek"><FlaskConical size={14}/> Test altyapısı bekleniyor</button><small>Bu panel yalnızca arayüzdür; test komutları henüz çalıştırılmıyor.</small></>}</div>}
           </section>)}
         </div>
       </aside>}
