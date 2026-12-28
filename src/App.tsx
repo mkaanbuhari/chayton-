@@ -272,6 +272,7 @@ function App() {
           <button className="nav-link" onClick={() => setLibraryOpen(!libraryOpen)}><Library/><span>Kütüphane</span>{libraryOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
           {libraryOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Dosyalar")}>Dosyalarım</button><button onClick={() => setActiveNav("Şablonlar")}>Şablonlar</button></div>}
           <button className={"nav-link " + (activeNav === "Eklentiler" ? "active" : "")} onClick={() => setActiveNav("Eklentiler")}><Puzzle/>Eklentiler</button>
+          <button className={"nav-link " + (activeNav === "Sektörel Eklentiler" ? "active" : "")} onClick={() => setActiveNav("Sektörel Eklentiler")}><BriefcaseBusiness/>Sektörel eklentiler</button>
           <button className={"nav-link " + (activeNav === "Daha fazla" ? "active" : "")} onClick={() => setToolsOpen(!toolsOpen)}><MoreHorizontal/>Daha fazla{toolsOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
           {toolsOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Beceriler")}>Beceriler</button><button onClick={() => setActiveNav("Görsel araçları")}>Görsel araçları</button><button onClick={() => setActiveNav("Geliştirici araçları")}>Geliştirici araçları</button></div>}
         </nav>
@@ -323,7 +324,23 @@ function App() {
       {mobileNavOpen && <button className="mobile-scrim" onClick={() => setMobileNavOpen(false)} aria-label="Menüyü kapat"/>}
 
       <section className="conversation-panel">
-        {activeNav === "Ayarlar" ? <div className="settings-view">
+        {activeNav === "Sektörel Eklentiler" ? <div className="settings-view sector-view">
+          <div className="settings-heading"><span className="settings-eyebrow">CHAYTON EKLENTİ MARKETİ</span><h1>Sektörel eklentiler</h1><p>İşletmenizin sektörüne özel araçları ve çalışma akışlarını tek yerde keşfedin.</p></div>
+          <div className="sector-grid">
+            {[
+              {icon:"🛍️",name:"E-ticaret ve Perakende",desc:"Ürün kataloğu, stok, sipariş ve mağaza operasyonları."},
+              {icon:"🍽️",name:"Restoran ve Gıda",desc:"Menü, sipariş, reçete, maliyet ve stok süreçleri."},
+              {icon:"🏭",name:"Üretim ve Sanayi",desc:"Üretim planlama, kalite kontrol ve bakım süreçleri."},
+              {icon:"📊",name:"Finans ve Muhasebe",desc:"Fatura, gelir-gider, bütçe ve finansal raporlama."},
+              {icon:"🏗️",name:"Gayrimenkul ve İnşaat",desc:"Portföy, proje, müşteri ve saha takibi."},
+              {icon:"🚚",name:"Lojistik ve Taşımacılık",desc:"Sevkiyat, rota, depo ve filo operasyonları."},
+              {icon:"🩺",name:"Sağlık ve Klinik",desc:"Randevu, hasta kabul ve klinik operasyonları."},
+              {icon:"🎓",name:"Eğitim",desc:"Öğrenci, kurs, içerik ve eğitim yönetimi."},
+              {icon:"📣",name:"Pazarlama ve Medya",desc:"Kampanya, içerik üretimi ve sosyal medya."},
+              {icon:"⚖️",name:"Hukuk ve Danışmanlık",desc:"Dosya, sözleşme ve danışmanlık iş takibi."}
+            ].map((sector) => <article className="sector-card" key={sector.name}><div className="sector-card-icon">{sector.icon}</div><h2>{sector.name}</h2><p>{sector.desc}</p><span className="sector-coming-soon">Eklentiler hazırlanıyor</span></article>)}
+          </div>
+        </div> : activeNav === "Ayarlar" ? <div className="settings-view">
           <div className="settings-heading"><span className="settings-eyebrow">HESAP YÖNETİMİ</span><h1>Ayarlar</h1><p>Planınızı, kredi kullanımınızı ve hesap tercihlerinizi yönetin.</p></div>
           <section className="settings-section">
             <div className="settings-section-title"><div><h2>Planım</h2><p>Mevcut abonelik ve paket bilgileriniz.</p></div><span className="settings-status">{subscription ? subscription.status : "Kayıt yok"}</span></div>
