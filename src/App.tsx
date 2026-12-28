@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { supabase, supabaseConfigured } from "./lib/supabase";
 import {
   Bird, BriefcaseBusiness, Check, ChevronDown, ChevronRight, CircleHelp, Code2,
@@ -10,6 +11,7 @@ import {
 
 type Role = "pia" | "user";
 type Message = { id: string | number; role: Role; text: string; time: string };
+type StoredFile = { name: string; size: number };
 type WorkTab = "Sohbet" | "Görevler" | "Dosyalar" | "Rapor";
 type OutputTab = "Önizleme" | "Kod" | "Dosyalar" | "Terminal";
 
@@ -45,8 +47,8 @@ function App() {
   const [mobileOutputOpen, setMobileOutputOpen] = useState(false);
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [notice, setNotice] = useState("");
-  const [files, setFiles] = useState<File[]>([]);
-  const [html, setHtml] = useState<string | null>(starterHtml);
+  const [files, setFiles] = useState<StoredFile[]>([]);
+  const [html, setHtml] = useState<string | null>(null);
   const [terminalInput, setTerminalInput] = useState("");
   const [terminalLines, setTerminalLines] = useState<string[]>(["CHAYTON Terminal", "Güvenlik nedeniyle uzak terminal backend bağlantısı kurulana kadar devre dışıdır."]);
 
@@ -84,19 +86,25 @@ function App() {
   }, [authUser?.id]);
 
   useEffect(() => {
-    if (!supabase || !authUser || !activeProject || !projectIds[activeProject]) { setMessages([]); return; }
+    if (!supabase || !authUser || !activeProject || !projectIds[activeProject]) { setMessages([]); setFiles([]); return; }
     let alive = true;
-    supabase.from("project_messages").select("id,role,content,created_at").eq("project_id", projectIds[activeProject]).order("created_at", { ascending: true }).then(({ data, error }) => {
+    Promise.all([
+      supabase.from("project_messages").select("id,role,content,created_at").eq("project_id", projectIds[activeProject]).order("created_at", { ascending: true }),
+      supabase.from("project_file_metadata").select("file_name,size_bytes").eq("project_id", projectIds[activeProject]).order("created_at", { ascending: false })
+    ]).then(([messageResult, fileResult]) => {
+      const { data, error } = messageResult;
       if (!alive) return;
       if (error) { addNotice("Sohbet geçmişi yüklenemedi: " + error.message); return; }
       setMessages((data ?? []).map((row) => ({ id: row.id, role: row.role as Role, text: row.content, time: new Date(row.created_at).toLocaleTimeString("tr-TR", {hour:"2-digit",minute:"2-digit"}) })));
+      if (fileResult.error) addNotice("Dosya listesi yüklenemedi: " + fileResult.error.message);
+      else setFiles((fileResult.data ?? []).map((row) => ({ name: row.file_name, size: Number(row.size_bytes) })));
     });
     return () => { alive = false; };
   }, [authUser?.id, activeProject, projectIds]);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const addNotice = (value: string) => { setNotice(value); window.setTimeout(() => setNotice(""), 2800); };
-  const submitAuth = async (event: React.FormEvent) => {
+  const submitAuth = async (event: FormEvent) => {
     event.preventDefault(); setAuthError(""); setAuthBusy(true);
     if (!supabase) { setAuthError("Supabase yapılandırması eksik. Vercel ortam değişkenlerini kontrol edin."); setAuthBusy(false); return; }
     const result = authMode === "signup" ? await supabase.auth.signUp({ email: authEmail.trim(), password: authPassword }) : await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPassword });
@@ -216,7 +224,7 @@ function App() {
       if (upload.error) { addNotice(`${file.name} yüklenemedi: ${upload.error.message}`); continue; }
       const meta = await supabase.from("project_file_metadata").insert({ project_id: projectIds[activeProject], user_id: authUser.id, storage_path: path, file_name: file.name, mime_type: file.type, size_bytes: file.size });
       if (meta.error) { await supabase.storage.from("project-files").remove([path]); addNotice(`${file.name} kaydı oluşturulamadı: ${meta.error.message}`); continue; }
-      setFiles((old) => [...old, file]);
+      setFiles((old) => [...old, { name: file.name, size: file.size }]);
     }
     addNotice("Dosya yükleme işlemi tamamlandı.");
   };
@@ -375,7 +383,7 @@ function App() {
           </div>
         </>}
 
-        {workTab === "Görevler" && <div className="tab-content"><div className="section-title"><div><h2>Görevler</h2><p>Proje çalışma akışının görev görünümü.</p></div><span className="soft-chip">Demo görünümü</span></div><div className="task-list"><div className="task-item"><span className="task-check done"><Check/></span><span><strong>Workspace arayüzünü oluştur</strong><small>Tamamlandı · Arayüz</small></span><span className="task-state done-text">Tamamlandı</span></div><div className="task-item"><span className="task-check done"><Check/></span><span><strong>Üç panelli yerleşimi düzenle</strong><small>Tamamlandı · UI/UX</small></span><span className="task-state done-text">Tamamlandı</span></div><div className="task-item"><span className="task-check active-task"/><span><strong>PIA backend bağlantısı</strong><small>Servis entegrasyonu gerekli</small></span><span className="task-state">Bekliyor</span></div></div></div>}
+        {workTab === "Görevler" && <div className="tab-content"><div className="section-title"><div><h2>Görevler</h2><p>Bu projeye ait görev kayıtları.</p></div></div><div className="empty-state"><ClipboardList/><strong>Henüz görev kaydı yok</strong><p>Görev yönetimi servisi bağlanana kadar burada örnek veya sahte görev gösterilmiyor.</p></div></div>}
         {workTab === "Dosyalar" && <div className="tab-content"><div className="section-title"><div><h2>Dosyalar</h2><p>Bu oturumda seçilen dosyalar.</p></div><button className="outline-btn" onClick={() => fileInput.current?.click()}><Upload size={15}/> Dosya ekle</button></div>{fileRows.length ? fileRows.map((file) => <div className="simple-file" key={file.name}><FileText/><strong>{file.name}</strong><small>{file.size}</small></div>) : <div className="empty-state"><FolderOpen size={30}/><strong>Henüz dosya eklenmedi</strong><p>Dosya seçtiğinizde burada listelenecek. Sunucuya yükleme henüz etkin değil.</p><button className="outline-btn" onClick={() => fileInput.current?.click()}><Plus size={15}/> Dosya seç</button></div>}</div>}
         {workTab === "Rapor" && <div className="tab-content"><div className="section-title"><div><h2>Çalışma raporu</h2><p>Mevcut arayüz sürümünün kapsamı.</p></div></div><div className="report-card"><BarChart3/><div><strong>Workspace UI V1</strong><p>Üç panelli arayüz, sohbet görünümü, proje seçimi ve responsive navigasyon.</p><small>Bu rapor gerçek görev telemetrisi veya backend çalışma kaydı değildir.</small></div></div></div>}
         </>}
