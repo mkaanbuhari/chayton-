@@ -268,17 +268,16 @@ function App() {
           <button className="mobile-close icon-btn" onClick={() => setMobileNavOpen(false)} aria-label="Menüyü kapat"><X size={18}/></button>
         </div>
         <nav className="primary-nav">
-          <button className={"nav-link " + (activeNav === "Çalışma Alanı" ? "active" : "")} onClick={() => setActiveNav("Çalışma Alanı")}><Home/>Çalışma Alanı</button>
-          <button className={"nav-link " + (activeNav === "Projeler" ? "active" : "")} onClick={() => setActiveNav("Projeler")}><Folder/>Projeler</button>
+          <button className="nav-link nav-new-chat" onClick={() => { setActiveNav("Çalışma Alanı"); setWorkTab("Sohbet"); setDraft(""); setMobileNavOpen(false); }}><Plus/>Yeni sohbet</button>
+          <button className={"nav-link " + (activeNav === "Çalışma Alanı" ? "active" : "")} onClick={() => { setActiveNav("Çalışma Alanı"); setWorkTab("Sohbet"); }}><Bird/>PIA</button>
           <button className="nav-link" onClick={() => setLibraryOpen(!libraryOpen)}><Library/><span>Kütüphane</span>{libraryOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
           {libraryOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Dosyalar")}>Dosyalarım</button><button onClick={() => setActiveNav("Şablonlar")}>Şablonlar</button></div>}
           <button className={"nav-link " + (activeNav === "Eklentiler" ? "active" : "")} onClick={() => setActiveNav("Eklentiler")}><Puzzle/>Eklentiler</button>
-          <button className={"nav-link " + (activeNav === "Beceriler" ? "active" : "")} onClick={() => setActiveNav("Beceriler")}><ShieldCheck/>Beceriler</button>
-          <button className="nav-link" onClick={() => setToolsOpen(!toolsOpen)}><WandSparkles/>Araçlar{toolsOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
-          {toolsOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Görsel araçları")}>Görsel araçları</button><button onClick={() => setActiveNav("Geliştirici araçları")}>Geliştirici araçları</button></div>}
+          <button className={"nav-link " + (activeNav === "Daha fazla" ? "active" : "")} onClick={() => setToolsOpen(!toolsOpen)}><MoreHorizontal/>Daha fazla{toolsOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
+          {toolsOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Beceriler")}>Beceriler</button><button onClick={() => setActiveNav("Görsel araçları")}>Görsel araçları</button><button onClick={() => setActiveNav("Geliştirici araçları")}>Geliştirici araçları</button></div>}
         </nav>
         <div className="project-section">
-          <div className="project-section-heading"><span>PROJELERİM</span><button className="new-project-btn" onClick={() => { setProjectInput(""); setShowProjectInput(true); }} aria-label="Yeni proje"><Plus size={17}/></button></div>
+          <div className="project-section-heading"><span>YAKIN ZAMANLILAR</span><button className="new-project-btn" onClick={() => { setProjectInput(""); setShowProjectInput(true); }} aria-label="Yeni proje"><Plus size={17}/></button></div>
           {showProjectInput && <div className="project-create-row"><input autoFocus value={projectInput} onChange={(e) => setProjectInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") addProject(); if (e.key === "Escape") setShowProjectInput(false); }} placeholder="Proje adı..."/><button onClick={addProject} aria-label="Projeyi oluştur"><Check size={15}/></button></div>}
           <div className="project-list">{projects.filter((project) => !archivedProjects.includes(project)).sort((a, b) => Number(pinnedProjects.includes(b)) - Number(pinnedProjects.includes(a))).map((project) => <div key={project} className={"project-row " + (activeProject === project ? "selected" : "")}>
             <button className={"project-item " + (activeProject === project ? "selected" : "")} onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); setPreviewOpen(true); setMobileOutputOpen(false); setOpenProjectMenu(null); }}><Folder size={16}/><span>{project}</span>{pinnedProjects.includes(project) && <span className="project-pin-mark" title="Sabitlendi">◆</span>}</button>
