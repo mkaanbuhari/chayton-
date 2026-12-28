@@ -391,28 +391,13 @@ function App() {
           {showProjectInput && <div className="project-create-row"><input autoFocus value={projectInput} onChange={(e) => setProjectInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") addProject(); if (e.key === "Escape") setShowProjectInput(false); }} placeholder="Proje adı..."/><button onClick={addProject} aria-label="Projeyi oluştur"><Check size={15}/></button></div>}
           <div className="project-list">{projects.filter((project) => !archivedProjects.includes(project)).sort((a, b) => Number(pinnedProjects.includes(b)) - Number(pinnedProjects.includes(a))).map((project) => <div key={project} className={"project-row " + (activeProject === project ? "selected" : "")}>
             <button className={"project-item " + (activeProject === project ? "selected" : "")} onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); setPreviewOpen(true); setMobileOutputOpen(false); setOpenProjectMenu(null); }}><Folder size={16}/><span>{project}</span>{pinnedProjects.includes(project) && <span className="project-pin-mark" title="Sabitlendi">◆</span>}</button>
-            <button className="project-more-btn" aria-label={project + " proje seçenekleri"} aria-expanded={openProjectMenu === project} onClick={(event) => { event.stopPropagation(); setOpenProjectMenu(openProjectMenu === project ? null : project); }}><MoreHorizontal size={18}/></button>
-            {openProjectMenu === project && <div className="project-context-menu">
-              <button onClick={() => { setProjectSettingsFor(project); setOpenProjectMenu(null); }}>Proje ayarları</button>
-              <button onClick={() => togglePinProject(project)}>{pinnedProjects.includes(project) ? "Sabitlemeyi kaldır" : "Sabitle"}</button>
-              <button onClick={() => copyProjectLink(project)}>Bağlantıyı kopyala</button>
-              <button onClick={() => shareProject(project)}>Paylaş</button>
-              <button onClick={() => { setOpenProjectMenu(null); archiveProject(project); }}>Arşive gönder</button>
-              <button onClick={() => { setOpenProjectMenu(null); renameProject(project); }}>Yeniden adlandır</button>
-              <button className="danger" onClick={() => deleteProject(project)}>Projeyi sil</button>
-            </div>}
+            <button className="project-more-btn" aria-label={project + " proje ayarları"} title="Proje ayarları" onClick={(event) => { event.stopPropagation(); setProjectSettingsFor(project); setOpenProjectMenu(null); }}><MoreHorizontal size={18}/></button>
           </div>)}</div>
           {archivedProjects.length > 0 && <div className="archived-projects">
             <span>ARŞİVLENENLER</span>
             {archivedProjects.map((project) => <div key={project} className="project-row archived-row">
               <button className="project-item" onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); setOpenProjectMenu(null); }}><Folder size={16}/><span>{project}</span></button>
-              <button className="project-more-btn" aria-label={project + " arşiv seçenekleri"} aria-expanded={openProjectMenu === project} onClick={() => setOpenProjectMenu(openProjectMenu === project ? null : project)}><MoreHorizontal size={18}/></button>
-              {openProjectMenu === project && <div className="project-context-menu">
-                <button onClick={() => restoreProject(project)}>Arşivden çıkar</button>
-                <button onClick={() => copyProjectLink(project)}>Bağlantıyı kopyala</button>
-                <button onClick={() => shareProject(project)}>Paylaş</button>
-                <button className="danger" onClick={() => deleteProject(project)}>Projeyi sil</button>
-              </div>}
+              <button className="project-more-btn" aria-label={project + " proje ayarları"} title="Proje ayarları" onClick={() => setProjectSettingsFor(project)}><MoreHorizontal size={18}/></button>
             </div>)}
           </div>}
         </div>
