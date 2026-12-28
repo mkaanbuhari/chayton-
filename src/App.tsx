@@ -392,12 +392,34 @@ function App() {
           <div className="project-list">{projects.filter((project) => !archivedProjects.includes(project)).sort((a, b) => Number(pinnedProjects.includes(b)) - Number(pinnedProjects.includes(a))).map((project) => <div key={project} className={"project-row " + (activeProject === project ? "selected" : "")}>
             <button className={"project-item " + (activeProject === project ? "selected" : "")} onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); setPreviewOpen(true); setMobileOutputOpen(false); setOpenProjectMenu(null); }}><Folder size={16}/><span>{project}</span>{pinnedProjects.includes(project) && <span className="project-pin-mark" title="Sabitlendi">◆</span>}</button>
             <button className="project-more-btn" aria-label={project + " proje ayarları"} title="Proje ayarları" onClick={(event) => { event.stopPropagation(); setProjectSettingsFor(project); setOpenProjectMenu(null); }}><MoreHorizontal size={18}/></button>
+            {projectSettingsFor === project && <div className="project-settings-card" role="dialog" aria-label={project + " proje ayarları"} onClick={(event) => event.stopPropagation()}>
+              <header><div><span>PROJE AYARLARI</span><h2>{project}</h2></div><button className="icon-btn" onClick={() => setProjectSettingsFor(null)} aria-label="Kapat"><X size={16}/></button></header>
+              <div className="project-settings-actions">
+                <button onClick={() => { setProjectSettingsFor(null); togglePinProject(project); }}>{pinnedProjects.includes(project) ? "Sabitlemeyi kaldır" : "Projeyi sabitle"}</button>
+                <button onClick={() => { setProjectSettingsFor(null); renameProject(project); }}>Yeniden adlandır</button>
+                <button onClick={() => { setProjectSettingsFor(null); copyProjectLink(project); }}>Bağlantıyı kopyala</button>
+                <button onClick={() => { setProjectSettingsFor(null); shareProject(project); }}>Paylaşım ayarları</button>
+                <button onClick={() => { setProjectSettingsFor(null); archiveProject(project); }}>Arşive gönder</button>
+                <button className="danger" onClick={() => { setProjectSettingsFor(null); deleteProject(project); }}>Projeyi sil</button>
+              </div>
+            </div>}
           </div>)}</div>
           {archivedProjects.length > 0 && <div className="archived-projects">
             <span>ARŞİVLENENLER</span>
             {archivedProjects.map((project) => <div key={project} className="project-row archived-row">
               <button className="project-item" onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); setOpenProjectMenu(null); }}><Folder size={16}/><span>{project}</span></button>
               <button className="project-more-btn" aria-label={project + " proje ayarları"} title="Proje ayarları" onClick={() => setProjectSettingsFor(project)}><MoreHorizontal size={18}/></button>
+              {projectSettingsFor === project && <div className="project-settings-card" role="dialog" aria-label={project + " proje ayarları"} onClick={(event) => event.stopPropagation()}>
+              <header><div><span>PROJE AYARLARI</span><h2>{project}</h2></div><button className="icon-btn" onClick={() => setProjectSettingsFor(null)} aria-label="Kapat"><X size={16}/></button></header>
+              <div className="project-settings-actions">
+                <button onClick={() => { setProjectSettingsFor(null); togglePinProject(project); }}>{pinnedProjects.includes(project) ? "Sabitlemeyi kaldır" : "Projeyi sabitle"}</button>
+                <button onClick={() => { setProjectSettingsFor(null); renameProject(project); }}>Yeniden adlandır</button>
+                <button onClick={() => { setProjectSettingsFor(null); copyProjectLink(project); }}>Bağlantıyı kopyala</button>
+                <button onClick={() => { setProjectSettingsFor(null); shareProject(project); }}>Paylaşım ayarları</button>
+                <button onClick={() => { setProjectSettingsFor(null); archiveProject(project); }}>Arşive gönder</button>
+                <button className="danger" onClick={() => { setProjectSettingsFor(null); deleteProject(project); }}>Projeyi sil</button>
+              </div>
+            </div>}
             </div>)}
           </div>}
         </div>
@@ -552,20 +574,6 @@ function App() {
       {!previewOpen && <button className="reopen-preview" onClick={() => setPreviewOpen(true)} aria-label="Önizleme panelini aç" title="Önizleme panelini aç"><PanelRightClose size={19}/></button>}
       {!previewOpen && null}
       <button className="mobile-output-trigger" onClick={() => {setPreviewOpen(true);setMobileOutputOpen(true);}}><Monitor size={17}/> Önizleme</button>
-      {projectSettingsFor && <div className="project-settings-backdrop" onClick={() => setProjectSettingsFor(null)}>
-        <section className="project-settings-card" role="dialog" aria-modal="true" aria-labelledby="project-settings-title" onClick={(event) => event.stopPropagation()}>
-          <header><div><span>PROJE YÖNETİMİ</span><h2 id="project-settings-title">{projectSettingsFor}</h2></div><button className="icon-btn" onClick={() => setProjectSettingsFor(null)} aria-label="Kapat"><X size={18}/></button></header>
-          <p className="project-settings-description">Bu projeye ait ayarları ve işlemleri buradan yönetin.</p>
-          <div className="project-settings-actions">
-            <button onClick={() => { setProjectSettingsFor(null); togglePinProject(projectSettingsFor); }}>{pinnedProjects.includes(projectSettingsFor) ? "Sabitlemeyi kaldır" : "Projeyi sabitle"}</button>
-            <button onClick={() => { const project = projectSettingsFor; setProjectSettingsFor(null); renameProject(project); }}>Yeniden adlandır</button>
-            <button onClick={() => { const project = projectSettingsFor; setProjectSettingsFor(null); copyProjectLink(project); }}>Bağlantıyı kopyala</button>
-            <button onClick={() => { const project = projectSettingsFor; setProjectSettingsFor(null); shareProject(project); }}>Paylaşım ayarları</button>
-            <button onClick={() => { const project = projectSettingsFor; setProjectSettingsFor(null); archiveProject(project); }}>Arşive gönder</button>
-            <button className="danger" onClick={() => { const project = projectSettingsFor; setProjectSettingsFor(null); deleteProject(project); }}>Projeyi sil</button>
-          </div>
-        </section>
-      </div>}
       {notice && <div className="toast" role="status">{notice}<button onClick={() => setNotice("")}><X size={14}/></button></div>}
     </main>
   );
