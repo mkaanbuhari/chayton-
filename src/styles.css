@@ -296,3 +296,17 @@
 
 /* Keep project overflow controls visible; account area has no overflow control. */
 .project-more-btn{opacity:1;visibility:visible;}
+
+
+.computer-permission-trigger{width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:#53627a;display:grid;place-items:center;flex-shrink:0;cursor:pointer}
+.computer-permission-trigger:hover,.computer-permission-trigger.active{background:#edf4ff;color:#1459d9}
+.computer-permissions-panel{margin:0 0 10px auto;width:min(100%,520px);padding:15px 17px;border:1px solid #dfe6f0;border-radius:15px;background:#fff;box-shadow:0 8px 28px #19376312}
+.computer-permissions-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.computer-permissions-heading strong{display:block;color:#172338;font-size:14px}
+.computer-permissions-heading small{display:block;margin-top:4px;color:#78849a;font-size:11px;line-height:1.4}
+.computer-permissions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.computer-permission-option{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid #edf0f5;border-radius:10px;color:#34425a;font-size:12px;cursor:pointer}
+.computer-permission-option input{width:16px;height:16px;accent-color:#2563eb;flex-shrink:0}
+.computer-permissions-note{display:flex;align-items:flex-start;gap:7px;margin-top:11px;color:#78849a;font-size:10px;line-height:1.45}
+.computer-permissions-note svg{flex-shrink:0;color:#2563eb}
+@media(max-width:560px){.computer-permissions-panel{width:100%;padding:12px}.computer-permissions-grid{grid-template-columns:1fr}.computer-permission-option{padding:9px 10px}}
