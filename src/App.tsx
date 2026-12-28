@@ -466,15 +466,7 @@ function App() {
           <div className="work-project">
             <span className="online-dot"/>
             <span className="work-project-name"><Folder size={15}/>{activeProject || "Proje seçilmedi"}</span>
-            <button className="work-project-more" aria-label="Açık proje seçenekleri" aria-expanded={openProjectMenu === "__active__"} onClick={() => setOpenProjectMenu(openProjectMenu === "__active__" ? null : "__active__")}><MoreHorizontal size={19}/></button>
-            {openProjectMenu === "__active__" && activeProject && <div className="work-project-menu">
-              <button onClick={() => togglePinProject(activeProject)}>{pinnedProjects.includes(activeProject) ? "Sabitlemeyi kaldır" : "Sabitle"}</button>
-              <button onClick={() => copyProjectLink(activeProject)}>Bağlantıyı kopyala</button>
-              <button onClick={() => shareProject(activeProject)}>Paylaş</button>
-              <button onClick={() => { setOpenProjectMenu(null); archiveProject(activeProject); }}>Arşive gönder</button>
-              <button onClick={() => { setOpenProjectMenu(null); renameProject(activeProject); }}>Yeniden adlandır</button>
-              <button className="danger" onClick={() => deleteProject(activeProject)}>Projeyi sil</button>
-            </div>}
+            <button className="work-project-more" aria-label="Açık proje ayarları" disabled={!activeProject} onClick={() => { if (activeProject) setProjectSettingsFor(activeProject); }}><MoreHorizontal size={19}/></button>
           </div>
         </header>
 
