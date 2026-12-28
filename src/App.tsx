@@ -36,7 +36,6 @@ function App() {
   const [sending, setSending] = useState(false);
   const [showProjects, setShowProjects] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [previewOpen, setPreviewOpen] = useState(true);
   const [previewTab, setPreviewTab] = useState<"Önizleme" | "Dosyalar" | "Kod">("Önizleme");
   const [previewWidth, setPreviewWidth] = useState(39);
   const [showWidthControl, setShowWidthControl] = useState(false);
@@ -158,7 +157,7 @@ function App() {
   };
 
   return (
-    <main className={`app-shell ${previewOpen ? "" : "preview-hidden"} ${expandedPreview ? "preview-expanded" : ""}`} style={panelStyle}>
+    <main className={`app-shell ${rightPanelOpen ? "" : "preview-hidden"} ${expandedPreview ? "preview-expanded" : ""}`} style={panelStyle}>
       <header className="global-header">
         <div className="global-brand"><span className="global-brand-mark"><Bird size={34} strokeWidth={2.1} /></span><strong>CHAYTON</strong><i /><span>AI Web &amp; App Builder</span></div>
         <div className="global-header-actions">
@@ -181,7 +180,7 @@ function App() {
                 <div className={activeProject === project.id ? "project-item selected" : "project-item"} key={project.id}>
                   <button className="project-select" onClick={() => { setActiveProject(project.id); setSidebarOpen(false); }}><span className={`project-dot ${project.color}`} />{project.name}</button>
                   <div className="menu-anchor"><button className="menu-trigger-button project-menu-trigger" aria-label={`${project.name} proje menüsü`} aria-expanded={openMenu === `project-${project.id}`} onClick={() => setOpenMenu(openMenu === `project-${project.id}` ? null : `project-${project.id}`)}><MoreHorizontal size={17}/></button>
-                    {openMenu === `project-${project.id}` && <div className="dropdown-menu project-dropdown"><button onClick={() => { setActiveProject(project.id); setExpandedTools((items) => items.includes("Ayarlar") ? items : [...items, "Ayarlar"]); setPreviewOpen(true); setNotice("Proje ayarları demo panelinde açıldı; kalıcı ayarlar henüz bağlı değil."); setOpenMenu(null); }}> <Settings2 size={14}/> Proje ayarları</button><button onClick={() => renameProject(project)}>Yeniden adlandır</button><button onClick={() => duplicateProject(project)}>Projeyi çoğalt</button><button className="danger-menu-item" onClick={() => deleteProject(project)}>Projeyi sil</button></div>}
+                    {openMenu === `project-${project.id}` && <div className="dropdown-menu project-dropdown"><button onClick={() => { setActiveProject(project.id); setExpandedTools((items) => items.includes("Ayarlar") ? items : [...items, "Ayarlar"]); setRightPanelOpen(true); setNotice("Proje ayarları demo panelinde açıldı; kalıcı ayarlar henüz bağlı değil."); setOpenMenu(null); }}> <Settings2 size={14}/> Proje ayarları</button><button onClick={() => renameProject(project)}>Yeniden adlandır</button><button onClick={() => duplicateProject(project)}>Projeyi çoğalt</button><button className="danger-menu-item" onClick={() => deleteProject(project)}>Projeyi sil</button></div>}
                   </div><span className="project-state" title={activeProject === project.id ? "Aktif proje" : "Proje"} />
                 </div>)}
               <button className="project-add" onClick={() => setShowProjectForm(true)}><Plus size={13} /> Yeni proje</button>
@@ -204,7 +203,7 @@ function App() {
           <div className="header-actions"><div className="project-status"><span className="status-dot" /> Yerel çalışma alanı</div>
             <div className="menu-anchor"><button className="icon-button menu-trigger-button" aria-label="Sohbet menüsü" aria-expanded={openMenu === "chat"} onClick={() => setOpenMenu(openMenu === "chat" ? null : "chat")}><MoreHorizontal size={19}/></button>
               {openMenu === "chat" && <div className="dropdown-menu chat-dropdown"><button onClick={exportConversation}><Download size={14}/> Sohbeti dışa aktar</button><button onClick={() => { setMessages([]); setOpenMenu(null); setNotice("Sohbet görünümü temizlendi."); }}><Trash2 size={14}/> Sohbeti temizle</button><button onClick={() => { setActiveNav("Ayarlar"); setOpenMenu(null); }}><Settings2 size={14}/> Sohbet ayarları</button></div>}
-            </div><button className="icon-button mobile-only" onClick={() => { setPreviewOpen(true); setMobileView("preview"); }} aria-label="Çıktıları aç"><PanelRightClose size={18} /></button></div></header>
+            </div><button className="icon-button mobile-only" onClick={() => { setRightPanelOpen(true); setMobileView("preview"); }} aria-label="Çıktıları aç"><PanelRightClose size={18} /></button></div></header>
         {activeNav !== "Çalışma Alanı" && activeNav !== "Sohbetler" && <div className="nav-context"><strong>{activeNav}</strong><span>Bu bölümün bağlantıları sonraki ürün aşamasında etkinleştirilecek.</span></div>}
         <div className="conversation" aria-live="polite"><div className="conversation-date"><span />BUGÜN<span /></div>
           {messages.map((message) => <div className={message.role === "user" ? "message-row user-row" : "message-row pia-row"} key={message.id}>
@@ -261,8 +260,8 @@ function App() {
           </section>
         </div>
       </section>
-      {previewOpen && <aside className="project-tools-panel" aria-label="Proje araçları">
-        <header className="tools-panel-header"><strong>Proje Araçları</strong><button className="icon-button" aria-label="Sağ paneli kapat" onClick={() => setPreviewOpen(false)}><X size={16}/></button></header>
+      {rightPanelOpen && <aside className="project-tools-panel" aria-label="Proje araçları">
+        <header className="tools-panel-header"><strong>Proje Araçları</strong><button className="icon-button" aria-label="Sağ paneli kapat" onClick={() => setRightPanelOpen(false)}><X size={16}/></button></header>
         <div className="tools-panel-scroll">
           <section className="tool-accordion">
             <button className="tool-accordion-trigger" onClick={() => toggleTool("Proje Bilgisi")}><span><Info size={19}/>Proje Bilgisi</span><ChevronDown size={17}/></button>
@@ -281,7 +280,7 @@ function App() {
           </section>)}
         </div>
       </aside>}
-      {!previewOpen && <button className="open-preview-tab" onClick={() => setPreviewOpen(true)}><PanelRightClose size={16} /> Proje araçlarını aç</button>}
+      {!rightPanelOpen && <button className="open-preview-tab" onClick={() => setRightPanelOpen(true)}><PanelRightClose size={16} /> Proje araçlarını aç</button>}
       {mobileView === "preview" && <div className="mobile-preview-back"><button onClick={() => setMobileView("chat")}><ChevronLeft size={16} /> Sohbete dön</button></div>}
       {showProjectForm && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowProjectForm(false); }}>
         <section className="modal" role="dialog" aria-modal="true" aria-labelledby="new-project-title"><button className="modal-close" onClick={() => setShowProjectForm(false)} aria-label="Kapat"><X size={17} /></button><div className="modal-icon"><FolderKanban size={19} /></div><h2 id="new-project-title">Yeni proje oluştur</h2><p>Proje bu tarayıcı oturumunda yerel olarak oluşturulur. Henüz kalıcı kayıt yapılmaz.</p><label htmlFor="project-name">Proje adı</label><input id="project-name" autoFocus value={projectName} onChange={(e) => setProjectName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") addProject(); }} placeholder="Örn. Müşteri portalı" /><div className="modal-actions"><button className="secondary-button" onClick={() => setShowProjectForm(false)}>Vazgeç</button><button className="primary-button" onClick={addProject} disabled={!projectName.trim()}>Proje oluştur</button></div></section>
