@@ -28,6 +28,8 @@ function App() {
   const [projectInput, setProjectInput] = useState("");
   const [showProjectInput, setShowProjectInput] = useState(false);
   const [openProjectMenu, setOpenProjectMenu] = useState<string | null>(null);
+  const [pinnedProjects, setPinnedProjects] = useState<string[]>([]);
+  const [archivedProjects, setArchivedProjects] = useState<string[]>([]);
   const [libraryOpen, setLibraryOpen] = useState(true);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(true);
@@ -50,6 +52,53 @@ function App() {
     setDraft("");
     addNotice("Mesaj yerel demo sohbetine eklendi. PIA servisi bağlı değil.");
   };
+  const projectLink = (name: string) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("project", name);
+    return url.toString();
+  };
+  const copyProjectLink = async (name: string) => {
+    try {
+      await navigator.clipboard.writeText(projectLink(name));
+      addNotice("Proje bağlantısı kopyalandı.");
+    } catch {
+      addNotice("Bağlantı kopyalanamadı. Tarayıcı pano iznini kontrol edin.");
+    }
+    setOpenProjectMenu(null);
+  };
+  const shareProject = async (name: string) => {
+    const url = projectLink(name);
+    try {
+      if (navigator.share) await navigator.share({ title: name, text: "CHAYTON proje bağlantısı", url });
+      else {
+        await navigator.clipboard.writeText(url);
+        addNotice("Paylaşım desteklenmiyor; proje bağlantısı kopyalandı.");
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name !== "AbortError") addNotice("Proje paylaşımı başlatılamadı.");
+    }
+    setOpenProjectMenu(null);
+  };
+  const togglePinProject = (name: string) => {
+    const isPinned = pinnedProjects.includes(name);
+    setPinnedProjects((items) => isPinned ? items.filter((item) => item !== name) : [...items, name]);
+    setOpenProjectMenu(null);
+    addNotice(isPinned ? "Proje sabitlemeden çıkarıldı." : "Proje sabitlendi.");
+  };
+  const archiveProject = (name: string) => {
+    setArchivedProjects((items) => [...items, name]);
+    if (activeProject === name) {
+      const next = projects.find((item) => item !== name && !archivedProjects.includes(item));
+      setActiveProject(next ?? "");
+    }
+    setOpenProjectMenu(null);
+    addNotice("Proje arşive taşındı.");
+  };
+  const restoreProject = (name: string) => {
+    setArchivedProjects((items) => items.filter((item) => item !== name));
+    setOpenProjectMenu(null);
+    addNotice("Proje arşivden çıkarıldı.");
+  };
   const renameProject = (oldName: string) => {
     const nextName = window.prompt("Yeni proje adı", oldName)?.trim();
     if (!nextName || nextName === oldName) return;
@@ -58,14 +107,18 @@ function App() {
       return;
     }
     setProjects((items) => items.map((item) => item === oldName ? nextName : item));
+    setPinnedProjects((items) => items.map((item) => item === oldName ? nextName : item));
+    setArchivedProjects((items) => items.map((item) => item === oldName ? nextName : item));
     if (activeProject === oldName) setActiveProject(nextName);
     setOpenProjectMenu(null);
     addNotice("Proje adı güncellendi.");
   };
   const deleteProject = (name: string) => {
     if (!window.confirm(`“${name}” projesini silmek istiyor musunuz?`)) return;
-    const remaining = projects.filter((item) => item !== name);
-    setProjects(remaining);
+    const remaining = projects.filter((item) => item !== name && !archivedProjects.includes(item));
+    setProjects((items) => items.filter((item) => item !== name));
+    setPinnedProjects((items) => items.filter((item) => item !== name));
+    setArchivedProjects((items) => items.filter((item) => item !== name));
     if (activeProject === name) setActiveProject(remaining[0] ?? "");
     setOpenProjectMenu(null);
     addNotice("Proje listeden kaldırıldı.");
@@ -121,14 +174,31 @@ function App() {
         <div className="project-section">
           <div className="project-section-heading"><span>PROJELERİM</span><button className="new-project-btn" onClick={() => { setProjectInput(""); setShowProjectInput(true); }} aria-label="Yeni proje"><Plus size={17}/></button></div>
           {showProjectInput && <div className="project-create-row"><input autoFocus value={projectInput} onChange={(e) => setProjectInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") addProject(); if (e.key === "Escape") setShowProjectInput(false); }} placeholder="Proje adı..."/><button onClick={addProject} aria-label="Projeyi oluştur"><Check size={15}/></button></div>}
-          <div className="project-list">{projects.map((project) => <div key={project} className={"project-row " + (activeProject === project ? "selected" : "")}>
-            <button className={"project-item " + (activeProject === project ? "selected" : "")} onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); setOpenProjectMenu(null); }}><Folder size={16}/><span>{project}</span></button>
+          <div className="project-list">{projects.filter((project) => !archivedProjects.includes(project)).sort((a, b) => Number(pinnedProjects.includes(b)) - Number(pinnedProjects.includes(a))).map((project) => <div key={project} className={"project-row " + (activeProject === project ? "selected" : "")}>
+            <button className={"project-item " + (activeProject === project ? "selected" : "")} onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); setOpenProjectMenu(null); }}><Folder size={16}/><span>{project}</span>{pinnedProjects.includes(project) && <span className="project-pin-mark" title="Sabitlendi">◆</span>}</button>
             <button className="project-more-btn" aria-label={project + " proje seçenekleri"} aria-expanded={openProjectMenu === project} onClick={(event) => { event.stopPropagation(); setOpenProjectMenu(openProjectMenu === project ? null : project); }}><MoreHorizontal size={18}/></button>
             {openProjectMenu === project && <div className="project-context-menu">
-              <button onClick={() => renameProject(project)}>Yeniden adlandır</button>
+              <button onClick={() => togglePinProject(project)}>{pinnedProjects.includes(project) ? "Sabitlemeyi kaldır" : "Sabitle"}</button>
+              <button onClick={() => copyProjectLink(project)}>Bağlantıyı kopyala</button>
+              <button onClick={() => shareProject(project)}>Paylaş</button>
+              <button onClick={() => { setOpenProjectMenu(null); archiveProject(project); }}>Arşive gönder</button>
+              <button onClick={() => { setOpenProjectMenu(null); renameProject(project); }}>Yeniden adlandır</button>
               <button className="danger" onClick={() => deleteProject(project)}>Projeyi sil</button>
             </div>}
           </div>)}</div>
+          {archivedProjects.length > 0 && <div className="archived-projects">
+            <span>ARŞİVLENENLER</span>
+            {archivedProjects.map((project) => <div key={project} className="project-row archived-row">
+              <button className="project-item" onClick={() => { setActiveProject(project); setActiveNav("Çalışma Alanı"); setOpenProjectMenu(null); }}><Folder size={16}/><span>{project}</span></button>
+              <button className="project-more-btn" aria-label={project + " arşiv seçenekleri"} aria-expanded={openProjectMenu === project} onClick={() => setOpenProjectMenu(openProjectMenu === project ? null : project)}><MoreHorizontal size={18}/></button>
+              {openProjectMenu === project && <div className="project-context-menu">
+                <button onClick={() => restoreProject(project)}>Arşivden çıkar</button>
+                <button onClick={() => copyProjectLink(project)}>Bağlantıyı kopyala</button>
+                <button onClick={() => shareProject(project)}>Paylaş</button>
+                <button className="danger" onClick={() => deleteProject(project)}>Projeyi sil</button>
+              </div>}
+            </div>)}
+          </div>}
         </div>
         <div className="sidebar-bottom">
           <button className="profile-card" onClick={() => setActiveNav("Kullanıcı profili")}>
@@ -169,6 +239,10 @@ function App() {
             <span className="work-project-name"><Folder size={15}/>{activeProject || "Proje seçilmedi"}</span>
             <button className="work-project-more" aria-label="Açık proje seçenekleri" aria-expanded={openProjectMenu === "__active__"} onClick={() => setOpenProjectMenu(openProjectMenu === "__active__" ? null : "__active__")}><MoreHorizontal size={19}/></button>
             {openProjectMenu === "__active__" && activeProject && <div className="work-project-menu">
+              <button onClick={() => togglePinProject(activeProject)}>{pinnedProjects.includes(activeProject) ? "Sabitlemeyi kaldır" : "Sabitle"}</button>
+              <button onClick={() => copyProjectLink(activeProject)}>Bağlantıyı kopyala</button>
+              <button onClick={() => shareProject(activeProject)}>Paylaş</button>
+              <button onClick={() => { setOpenProjectMenu(null); archiveProject(activeProject); }}>Arşive gönder</button>
               <button onClick={() => { setOpenProjectMenu(null); renameProject(activeProject); }}>Yeniden adlandır</button>
               <button className="danger" onClick={() => deleteProject(activeProject)}>Projeyi sil</button>
             </div>}
