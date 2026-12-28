@@ -423,7 +423,7 @@ function App() {
                 <span className="profile-avatar">{(authUser.email?.split("@")[0] ?? "K").slice(0,2).toLocaleUpperCase("tr-TR")}</span>
                 <span className="profile-meta"><strong>{authUser.email?.split("@")[0] ?? "Kullanıcı"}</strong><small>{subscription?.plan_code ? subscription.plan_code.toUpperCase() : "FREE"}</small></span>
               </button>
-              <button className="profile-settings-trigger" aria-label="Ayarları aç" title="Ayarlar" onClick={() => { setActiveNav("Ayarlar"); setProfileMenuOpen(false); setOpenProjectMenu(null); setMobileNavOpen(false); setMobileOutputOpen(false); }}><MoreHorizontal size={19}/></button>
+              
             </div>
             {profileMenuOpen && <div className="profile-dropdown" role="menu">
               <button role="menuitem" className="danger" onClick={() => { setProfileMenuOpen(false); void signOut(); }}><X size={17}/>Oturumu kapat</button>
