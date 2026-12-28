@@ -45,6 +45,7 @@ function App() {
   const [previewOpen, setPreviewOpen] = useState(true);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mobileOutputOpen, setMobileOutputOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [notice, setNotice] = useState("");
   const [files, setFiles] = useState<StoredFile[]>([]);
@@ -304,13 +305,17 @@ function App() {
           </div>}
         </div>
         <div className="sidebar-bottom">
-          <button className="profile-card" onClick={() => setActiveNav("Kullanıcı profili")}>
-            <span className="profile-avatar"><Users size={20}/></span>
-            <span className="profile-meta"><strong>{authUser.email?.split("@")[0] ?? "Kullanıcı"}</strong><small>Hesap ve tercihler</small></span>
-            <ChevronDown size={16}/>
-          </button>
-          <button className={"settings-link " + (activeNav === "Ayarlar" ? "active" : "")} onClick={() => setActiveNav("Ayarlar")}><Settings/>Ayarlar</button>
-          <button className="settings-link" onClick={signOut}><X/>Oturumu kapat</button>
+          <div className="profile-menu-wrap">
+            <button className="profile-card" aria-haspopup="menu" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen((open) => !open)}>
+              <span className="profile-avatar"><Users size={20}/></span>
+              <span className="profile-meta"><strong>{authUser.email?.split("@")[0] ?? "Kullanıcı"}</strong><small>Hesap ve tercihler</small></span>
+              <ChevronDown className={profileMenuOpen ? "profile-chevron open" : "profile-chevron"} size={16}/>
+            </button>
+            {profileMenuOpen && <div className="profile-dropdown" role="menu">
+              <button role="menuitem" className={activeNav === "Ayarlar" ? "active" : ""} onClick={() => { setActiveNav("Ayarlar"); setProfileMenuOpen(false); }}><Settings size={17}/>Ayarlar</button>
+              <button role="menuitem" className="danger" onClick={() => { setProfileMenuOpen(false); void signOut(); }}><X size={17}/>Oturumu kapat</button>
+            </div>}
+          </div>
         </div>
       </aside>
 
