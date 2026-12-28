@@ -190,7 +190,8 @@ function App() {
       setProjectIds((items) => ({ ...items, [generatedName]: project.id }));
       setProjects((items) => [...items, generatedName]);
       setActiveProject(generatedName);
-      setPreviewOpen(true);
+      setPreviewOpen(false);
+      setMobileOutputOpen(false);
     }
     const now = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
     const { data, error } = await supabase.from("project_messages")
