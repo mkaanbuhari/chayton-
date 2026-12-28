@@ -140,7 +140,7 @@ function App() {
     if (error) { addNotice("Mesaj kaydedilemedi: " + error.message); return; }
     setMessages((old) => [...old, { id: data.id, role: "user", text: value, time: new Date(data.created_at).toLocaleTimeString("tr-TR", {hour:"2-digit",minute:"2-digit"}) }]);
     setDraft("");
-    addNotice("Mesaj güvenli şekilde proje geçmişine kaydedildi. PIA yanıt motoru henüz bağlı değil.");
+    addNotice("Mesaj güvenli şekilde proje geçmişine kaydedildi. Asistan yanıt motoru henüz bağlı değil.");
   };
   const projectLink = (name: string) => {
     const url = new URL(window.location.href);
@@ -508,16 +508,16 @@ function App() {
               <div className="chat-message pia-message" key={message.id}>
                 <div className="pia-avatar"><Bird size={23}/></div>
                 <div className="pia-message-body">
-                  <div className="pia-heading"><strong>PIA</strong><span>Master Controller</span><time>{message.time}</time></div>
+                  <div className="pia-heading"><strong>CHAYTON</strong><time>{message.time}</time></div>
                   <div className="pia-bubble">
                     <p>{message.text}</p>
                     <div className="work-status-card">
                       <div className="status-row"><Check className="complete-icon"/>Arayüz bileşenleri yerleştirildi</div>
                       <div className="status-row"><Check className="complete-icon"/>Üç panelli yerleşim hazırlandı</div>
-                      <div className="status-row"><span className="pending-ring"/>Gerçek PIA ve backend bağlantısı bekleniyor</div>
+                      <div className="status-row"><span className="pending-ring"/>Asistan ve backend bağlantısı bekleniyor</div>
                     </div>
                   </div>
-                  <div className="activity-card"><span className="activity-icon"><Code2/></span><span><strong>Workspace arayüzü hazır</strong><small>Gerçek PIA, görev ve proje servisleri henüz bağlanmadı.</small></span></div>
+                  <div className="activity-card"><span className="activity-icon"><Code2/></span><span><strong>Workspace arayüzü hazır</strong><small>Asistan, görev ve proje servisleri henüz bağlanmadı.</small></span></div>
                 </div>
               </div>
             ))}
@@ -526,7 +526,7 @@ function App() {
             <div className="composer">
               <button className="attach-btn" onClick={() => fileInput.current?.click()} aria-label="Dosya ekle"><Plus size={22}/></button>
               <input ref={fileInput} type="file" multiple hidden onChange={(e) => {handleFiles(e.target.files); e.currentTarget.value="";}}/>
-              <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={1} placeholder="PIA ile konuşun..." onKeyDown={(e) => {if(e.key==="Enter" && !e.shiftKey && !e.nativeEvent.isComposing){e.preventDefault();sendMessage();}}}/>
+              <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={1} placeholder="CHAYTON’a mesaj yazın..." onKeyDown={(e) => {if(e.key==="Enter" && !e.shiftKey && !e.nativeEvent.isComposing){e.preventDefault();sendMessage();}}}/>
               <button className="voice-btn" onClick={() => addNotice("Sesli giriş servisi henüz bağlı değil.")} aria-label="Sesli giriş"><Mic size={20}/></button>
               <button className="send-btn" onClick={sendMessage} disabled={!draft.trim()} aria-label="Mesajı gönder"><Send size={20}/></button>
             </div>
