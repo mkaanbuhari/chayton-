@@ -147,7 +147,7 @@ function App() {
 
       <section className={mobileView === "preview" ? "chat-panel mobile-view-hidden" : "chat-panel"} aria-label="Sohbet alanı">
         <header className="chat-header"><div className="chat-title-wrap"><button className="icon-button mobile-only menu-trigger" onClick={() => setSidebarOpen(true)} aria-label="Navigasyonu aç"><Menu size={19} /></button><div><div className="eyebrow">PROJE / ÇALIŞMA ALANI</div><h1>{currentProject?.name ?? "Workspace"}</h1></div></div>
-          <div className="header-actions"><div className="project-status"><span className="status-dot" /> Yerel çalışma alanı</div><button className="icon-button mobile-only" onClick={() => setMobileView("preview")} aria-label="Çıktıları aç"><PanelRightClose size={18} /></button></div></header>
+          <div className="header-actions"><div className="project-status"><span className="status-dot" /> Yerel çalışma alanı</div><button className="icon-button mobile-only" onClick={() => { setPreviewOpen(true); setMobileView("preview"); }} aria-label="Çıktıları aç"><PanelRightClose size={18} /></button></div></header>
         {activeNav !== "Çalışma Alanı" && activeNav !== "Sohbetler" && <div className="nav-context"><strong>{activeNav}</strong><span>Bu bölümün bağlantıları sonraki ürün aşamasında etkinleştirilecek.</span></div>}
         <div className="conversation" aria-live="polite"><div className="conversation-date"><span />BUGÜN<span /></div>
           {messages.map((message) => <div className={message.role === "user" ? "message-row user-row" : "message-row pia-row"} key={message.id}>
