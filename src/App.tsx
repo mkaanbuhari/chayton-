@@ -108,10 +108,15 @@ function App() {
   const submitAuth = async (event: FormEvent) => {
     event.preventDefault(); setAuthError(""); setAuthBusy(true);
     if (!supabase) { setAuthError("Supabase yapılandırması eksik. Vercel ortam değişkenlerini kontrol edin."); setAuthBusy(false); return; }
-    const result = authMode === "signup" ? await supabase.auth.signUp({ email: authEmail.trim(), password: authPassword }) : await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPassword });
-    if (result.error) setAuthError(result.error.message);
-    else if (authMode === "signup" && !result.data.session) setAuthError("Kayıt oluşturuldu. Giriş yapmadan önce e-posta adresinizi doğrulayın.");
-    setAuthBusy(false);
+    try {
+      const result = authMode === "signup" ? await supabase.auth.signUp({ email: authEmail.trim(), password: authPassword }) : await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPassword });
+      if (result.error) setAuthError(result.error.message);
+      else if (authMode === "signup" && !result.data.session) setAuthError("Kayıt oluşturuldu. Giriş yapmadan önce e-posta adresinizi doğrulayın.");
+    } catch {
+      setAuthError("Kimlik doğrulama servisine ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.");
+    } finally {
+      setAuthBusy(false);
+    }
   };
   const signOut = async () => { if (supabase) { const { error } = await supabase.auth.signOut(); if (error) addNotice(error.message); else addNotice("Oturum kapatıldı."); } };
   const sendMessage = async () => {
@@ -219,6 +224,7 @@ function App() {
   const handleFiles = async (list: FileList | null) => {
     if (!list || !supabase || !authUser || !activeProject || !projectIds[activeProject]) { if (list) addNotice("Dosya yüklemek için önce bir proje seçin."); return; }
     const selected = Array.from(list);
+    let uploadedCount = 0;
     for (const file of selected) {
       const path = `${authUser.id}/${projectIds[activeProject]}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
       const upload = await supabase.storage.from("project-files").upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
@@ -226,8 +232,9 @@ function App() {
       const meta = await supabase.from("project_file_metadata").insert({ project_id: projectIds[activeProject], user_id: authUser.id, storage_path: path, file_name: file.name, mime_type: file.type, size_bytes: file.size });
       if (meta.error) { await supabase.storage.from("project-files").remove([path]); addNotice(`${file.name} kaydı oluşturulamadı: ${meta.error.message}`); continue; }
       setFiles((old) => [...old, { name: file.name, size: file.size }]);
+      uploadedCount += 1;
     }
-    addNotice("Dosya yükleme işlemi tamamlandı.");
+    addNotice(`${uploadedCount}/${selected.length} dosya başarıyla yüklendi.`);
   };
   const fileRows = useMemo(() => files.map((file) => ({ name: file.name, size: Math.max(1, Math.round(file.size / 1024)) + " KB" })), [files]);
   const runTerminalLine = () => {
@@ -312,7 +319,7 @@ function App() {
         {activeNav === "Ayarlar" ? <div className="settings-view">
           <div className="settings-heading"><span className="settings-eyebrow">HESAP YÖNETİMİ</span><h1>Ayarlar</h1><p>Planınızı, kredi kullanımınızı ve hesap tercihlerinizi yönetin.</p></div>
           <section className="settings-section">
-            <div className="settings-section-title"><div><h2>Planım</h2><p>Mevcut abonelik ve paket bilgileriniz.</p></div><span className="settings-status">Aktif</span></div>
+            <div className="settings-section-title"><div><h2>Planım</h2><p>Mevcut abonelik ve paket bilgileriniz.</p></div><span className="settings-status">{subscription ? subscription.status : "Kayıt yok"}</span></div>
             <div className="settings-plan-card"><div className="settings-plan-icon"><Crown size={24}/></div><div className="settings-plan-copy"><span>MEVCUT PLAN</span><strong>{subscription?.plan_code?.toUpperCase() ?? "FREE"}</strong><small>{subscription ? `Abonelik durumu: ${subscription.status}` : "Henüz bir abonelik kaydı bulunmuyor."}</small></div><button className="outline-btn" onClick={() => addNotice("Plan yönetimi henüz faturalandırma servisine bağlı değil.")}>Planı yönet <ChevronRight size={15}/></button></div>
           </section>
           <section className="settings-section">
@@ -385,7 +392,7 @@ function App() {
         </>}
 
         {workTab === "Görevler" && <div className="tab-content"><div className="section-title"><div><h2>Görevler</h2><p>Bu projeye ait görev kayıtları.</p></div></div><div className="empty-state"><ClipboardList/><strong>Henüz görev kaydı yok</strong><p>Görev yönetimi servisi bağlanana kadar burada örnek veya sahte görev gösterilmiyor.</p></div></div>}
-        {workTab === "Dosyalar" && <div className="tab-content"><div className="section-title"><div><h2>Dosyalar</h2><p>Bu oturumda seçilen dosyalar.</p></div><button className="outline-btn" onClick={() => fileInput.current?.click()}><Upload size={15}/> Dosya ekle</button></div>{fileRows.length ? fileRows.map((file) => <div className="simple-file" key={file.name}><FileText/><strong>{file.name}</strong><small>{file.size}</small></div>) : <div className="empty-state"><FolderOpen size={30}/><strong>Henüz dosya eklenmedi</strong><p>Dosya seçtiğinizde burada listelenecek. Sunucuya yükleme henüz etkin değil.</p><button className="outline-btn" onClick={() => fileInput.current?.click()}><Plus size={15}/> Dosya seç</button></div>}</div>}
+        {workTab === "Dosyalar" && <div className="tab-content"><div className="section-title"><div><h2>Dosyalar</h2><p>Bu projeye ait güvenli dosya kayıtları.</p></div><button className="outline-btn" onClick={() => fileInput.current?.click()}><Upload size={15}/> Dosya ekle</button></div>{fileRows.length ? fileRows.map((file) => <div className="simple-file" key={file.name}><FileText/><strong>{file.name}</strong><small>{file.size}</small></div>) : <div className="empty-state"><FolderOpen size={30}/><strong>Henüz dosya eklenmedi</strong><p>Dosyalar bu projenin özel depolama alanına yüklenecek. En fazla 50 MB.</p><button className="outline-btn" onClick={() => fileInput.current?.click()}><Plus size={15}/> Dosya seç</button></div>}</div>}
         {workTab === "Rapor" && <div className="tab-content"><div className="section-title"><div><h2>Çalışma raporu</h2><p>Mevcut arayüz sürümünün kapsamı.</p></div></div><div className="report-card"><BarChart3/><div><strong>Workspace UI V1</strong><p>Üç panelli arayüz, sohbet görünümü, proje seçimi ve responsive navigasyon.</p><small>Bu rapor gerçek görev telemetrisi veya backend çalışma kaydı değildir.</small></div></div></div>}
         </>}
       </section>
