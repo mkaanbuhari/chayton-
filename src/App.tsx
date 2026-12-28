@@ -50,7 +50,7 @@ function App() {
           <button className={activeNav === "Çalışma Alanı" ? "nav-item active" : "nav-item"} onClick={() => setActiveNav("Çalışma Alanı")}><LayoutDashboard size={17} />Çalışma Alanı</button>
           <button className={activeNav === "Sohbetler" ? "nav-item active" : "nav-item"} onClick={() => setActiveNav("Sohbetler")}><MessageSquare size={17} />Sohbetler</button>
           <div className="nav-section">
-            <button className="section-trigger" onClick={() => setShowProjects(!showProjects)}><span>PROJELER</span>{showProjects ? <ChevronDown size={14} /> : <ChevronRight size={14} />}<button className="tiny-add" aria-label="Proje ekle"><Plus size={14} /></button></button>
+            <button className="section-trigger" onClick={() => setShowProjects(!showProjects)}><span>PROJELER</span>{showProjects ? <ChevronDown size={14} /> : <ChevronRight size={14} />}<span className="tiny-add" aria-hidden="true"><Plus size={14} /></span></button>
             {showProjects && <div className="project-list">
               <button className={activeProject === "Yeni SaaS Dashboard" ? "project-item selected" : "project-item"} onClick={() => setActiveProject("Yeni SaaS Dashboard")}><span className="project-dot blue" />Yeni SaaS Dashboard</button>
               <button className={activeProject === "E-ticaret Platformu" ? "project-item selected" : "project-item"} onClick={() => setActiveProject("E-ticaret Platformu")}><span className="project-dot purple" />E-ticaret Platformu</button>
