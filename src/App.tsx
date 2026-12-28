@@ -463,9 +463,6 @@ function App() {
         </div> : <>
         <header className="work-header">
           <button className="mobile-menu icon-btn" onClick={() => setMobileNavOpen(true)} aria-label="Menüyü aç"><Menu/></button>
-          <div className="work-tabs" role="tablist" aria-label="Çalışma alanı sekmeleri">
-            {workTabs.map(({label, icon: Icon}) => <button key={label} className={"work-tab " + (workTab === label ? "selected" : "")} onClick={() => setWorkTab(label)} role="tab" aria-selected={workTab === label}><Icon size={19}/>{label}</button>)}
-          </div>
           <div className="work-project">
             <span className="online-dot"/>
             <span className="work-project-name"><Folder size={15}/>{activeProject || "Proje seçilmedi"}</span>
