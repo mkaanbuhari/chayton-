@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { supabase, supabaseConfigured } from "./lib/supabase";
 import {
-  Bird, BriefcaseBusiness, Check, ChevronDown, ChevronRight, CircleHelp, Code2, Github,
+  Bird, Brain, BriefcaseBusiness, Check, ChevronDown, ChevronRight, CircleHelp, Code2, Github,
   Coins, Crown, Download, FileText, Folder, FolderOpen, Home, Library, Maximize2,
   Menu, MessageSquare, Mic, MoreHorizontal, Paperclip, PanelLeftClose, PanelLeftOpen, PanelRightClose, Plus,
   Puzzle, RefreshCw, Send, Settings, ShieldCheck, Smartphone, Sparkles, Terminal,
@@ -24,6 +24,7 @@ function App() {
   const [outputTab, setOutputTab] = useState<OutputTab>("Önizleme");
   const [draft, setDraft] = useState("");
   const [thinkingMode, setThinkingMode] = useState<"Otomatik" | "Hızlı" | "Dengeli" | "Derin düşünme">("Otomatik");
+  const [thinkingControlOpen, setThinkingControlOpen] = useState(false);
   const [computerPermissionsOpen, setComputerPermissionsOpen] = useState(false);
   const [computerPermissions, setComputerPermissions] = useState({
     readFiles: false,
@@ -650,11 +651,14 @@ function App() {
               <input ref={fileInput} type="file" multiple hidden onChange={(e) => {handleFiles(e.target.files); e.currentTarget.value="";}}/>
               <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={1} placeholder="CHAYTON’a ne yapmak istediğinizi anlatın..." onKeyDown={(e) => {if(e.key==="Enter" && !e.shiftKey && !e.nativeEvent.isComposing){e.preventDefault();sendMessage();}}}/>
               <button className={"computer-permission-trigger " + (computerPermissionsOpen ? "active" : "")} onClick={() => setComputerPermissionsOpen((open) => !open)} aria-label="Bilgisayar izinlerini yönet" aria-expanded={computerPermissionsOpen} title="Bilgisayar izinleri"><Monitor size={19}/></button>
-              <label className="thinking-inline" title="Düşünme seviyesini soldan sağa ayarlayın">
-                <Sparkles size={14}/>
-                <input type="range" min="0" max="3" step="1" value={["Hızlı","Dengeli","Derin düşünme"].includes(thinkingMode) ? ["Hızlı","Dengeli","Derin düşünme"].indexOf(thinkingMode)+1 : 0} onChange={(event) => setThinkingMode((["Otomatik","Hızlı","Dengeli","Derin düşünme"] as const)[Number(event.target.value)])} aria-label="Düşünme seviyesi"/>
-                <span>{thinkingMode}</span>
-              </label>
+              <div className="thinking-picker">
+                <button className={"thinking-icon-btn " + (thinkingControlOpen ? "active" : "")} onClick={() => setThinkingControlOpen((open) => !open)} aria-label="Düşünme seviyesini aç" aria-expanded={thinkingControlOpen} title="Düşünme seviyesi"><Brain size={19}/></button>
+                {thinkingControlOpen && <div className="thinking-popover">
+                  <div className="thinking-popover-title"><Brain size={15}/> Düşünme seviyesi <strong>{thinkingMode}</strong></div>
+                  <input type="range" min="0" max="3" step="1" value={["Hızlı","Dengeli","Derin düşünme"].includes(thinkingMode) ? ["Hızlı","Dengeli","Derin düşünme"].indexOf(thinkingMode)+1 : 0} onChange={(event) => setThinkingMode((["Otomatik","Hızlı","Dengeli","Derin düşünme"] as const)[Number(event.target.value)])} aria-label="Düşünme seviyesi" />
+                  <div className="thinking-range-labels"><span>Otomatik</span><span>Derin</span></div>
+                </div>}
+              </div>
               <button className="voice-btn" onClick={() => addNotice("Sesli giriş servisi henüz bağlı değil.")} aria-label="Sesli giriş"><Mic size={20}/></button>
               <button className="send-btn" onClick={sendMessage} disabled={!draft.trim()} aria-label="Mesajı gönder"><Send size={20}/></button>
             </div>
