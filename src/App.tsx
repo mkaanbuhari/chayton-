@@ -660,7 +660,7 @@ function App() {
                   <option value="Otomatik">Otomatik</option>
                   <option value="Hızlı">Hızlı</option>
                   <option value="Dengeli">Dengeli</option>
-                  <option value="Derin düşünme">Derin düşünme · Üst paket</option>
+                  <option value="Derin düşünme">Derin düşünme</option>
                 </select>
                 <ChevronDown size={13}/>
               </label>
