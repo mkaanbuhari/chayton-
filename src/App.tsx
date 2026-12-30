@@ -691,7 +691,7 @@ function App() {
         {outputTab === "Terminal" && <div className="terminal-panel"><div className="empty-state"><Terminal/><strong>Terminal bağlantısı hazır değil</strong><p>Yerel çalışma ajanı bağlandığında komut satırı burada etkinleşecek.</p></div></div>}
       </aside>}
 
-      {!previewOpen && <button className="reopen-preview" onClick={() => setPreviewOpen(true)} aria-label="Önizleme panelini aç" title="Önizleme panelini aç"><PanelRightClose size={19}/></button>}
+      {!previewOpen && activeNav === "Çalışma Alanı" && <button className="reopen-preview" onClick={() => setPreviewOpen(true)} aria-label="Önizleme panelini aç" title="Önizleme panelini aç"><PanelRightClose size={19}/></button>}
       {!previewOpen && null}
       <button className="mobile-output-trigger" onClick={() => {setPreviewOpen(true);setMobileOutputOpen(true);}}><Monitor size={17}/> Önizleme</button>
       {projectSettingsFor && <div className="project-settings-backdrop" onClick={() => setProjectSettingsFor(null)}>
