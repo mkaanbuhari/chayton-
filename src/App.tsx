@@ -460,7 +460,7 @@ function App() {
           <button className={"nav-link " + (pluginsOpen ? "active" : "")} onClick={() => { setPluginsOpen((open) => !open); setPreviewOpen(false); setMobileOutputOpen(false); }}><Puzzle/><span>Eklentiler</span>{pluginsOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
           {pluginsOpen && <div className="sub-nav"><button className={activeNav === "Eklentiler" ? "active" : ""} onClick={() => { setPreviewOpen(false); setMobileOutputOpen(false); if (activeNav === "Eklentiler") { setPluginsOpen(false); setActiveNav("Çalışma Alanı"); } else { setActiveNav("Eklentiler"); } }}>Geliştirme ve bulut</button><button className={activeNav === "Sektörel Eklentiler" ? "active" : ""} onClick={() => { setPreviewOpen(false); setMobileOutputOpen(false); if (activeNav === "Sektörel Eklentiler") { setPluginsOpen(false); setActiveNav("Çalışma Alanı"); } else { setActiveNav("Sektörel Eklentiler"); } }}>Sektörel eklentiler</button></div>}
           <button className={"nav-link " + (activeNav === "Daha fazla" ? "active" : "")} onClick={() => setToolsOpen(!toolsOpen)}><MoreHorizontal/>Daha fazla{toolsOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
-          {toolsOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Yetenekler")}>Yetenekler</button><button onClick={() => setActiveNav("Görsel araçları")}>Görsel araçları</button><button onClick={() => setActiveNav("Geliştirici araçları")}>Geliştirici araçları</button></div>}
+          {toolsOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Yetenekler")}>Yetenekler</button><button onClick={() => setActiveNav("Kod İncelemesi")}>Kod İncelemesi</button><button onClick={() => setActiveNav("Görsel araçları")}>Görsel araçları</button><button onClick={() => setActiveNav("Geliştirici araçları")}>Geliştirici araçları</button></div>}
         </nav>
         <div className="project-section">
           <div className="project-section-heading"><span>YAKIN ZAMANLILAR</span></div>
@@ -576,6 +576,9 @@ function App() {
         </div> : activeNav === "WorkBuddy" ? <div className="settings-view workbuddy-view">
           <div className="settings-heading"><span className="settings-eyebrow">CHAYTON WORKBUDDY</span><h1>WorkBuddy</h1><p>Kişisel çalışma yardımcınız. Raporlama, öneriler ve izin verdiğiniz görevlerde destek.</p></div>
           <div className="workbuddy-placeholder"><Sparkles size={28}/><strong>WorkBuddy yakında</strong><p>WorkBuddy bağlantısı ve yetkilendirmeleri sonraki aşamada yapılandırılacak.</p></div>
+        </div> : activeNav === "Kod İncelemesi" ? <div className="settings-view code-review-view">
+          <div className="settings-heading"><span className="settings-eyebrow">CHAYTON CODE REVIEW</span><h1>Kod İncelemesi</h1><p>GitHub projelerinizi, commit ve pull request değişikliklerini güvenlik, kalite, performans ve olası regresyonlar açısından inceleyin.</p></div>
+          <div className="code-review-placeholder"><Code2 size={28}/><strong>Kod inceleme alanı hazır</strong><p>GitHub entegrasyonu ve inceleme ajanı bağlandığında kod incelemelerini burada başlatabileceksiniz.</p><span className="sector-coming-soon">Entegrasyon sonraki aşamada</span></div>
         </div> : activeNav === "Ayarlar" ? <div className="settings-view">
           <div className="settings-heading"><span className="settings-eyebrow">HESAP YÖNETİMİ</span><h1>Ayarlar</h1><p>Planınızı, kredi kullanımınızı ve hesap tercihlerinizi yönetin.</p></div>
           <section className="settings-section">
