@@ -4,7 +4,7 @@ import { supabase, supabaseConfigured } from "./lib/supabase";
 import {
   Bird, BriefcaseBusiness, Check, ChevronDown, ChevronRight, CircleHelp, Code2, Github,
   Coins, Crown, Download, FileText, Folder, FolderOpen, Home, Library, Maximize2,
-  Menu, MessageSquare, Mic, MoreHorizontal, Paperclip, PanelRightClose, Plus,
+  Menu, MessageSquare, Mic, MoreHorizontal, Paperclip, PanelLeftClose, PanelLeftOpen, PanelRightClose, Plus,
   Puzzle, RefreshCw, Send, Settings, ShieldCheck, Smartphone, Sparkles, Terminal,
   Upload, Users, WandSparkles, X, Monitor, ClipboardList, BarChart3
 } from "lucide-react";
@@ -56,6 +56,8 @@ function App() {
   const [toolsOpen, setToolsOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("chayton-sidebar-collapsed") === "true");
+  const toggleSidebar = () => setSidebarCollapsed((current) => { const next = !current; window.localStorage.setItem("chayton-sidebar-collapsed", String(next)); return next; });
   const [mobileOutputOpen, setMobileOutputOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
@@ -442,9 +444,10 @@ function App() {
   if (!authUser) return <div className="auth-screen"><form className="auth-card" onSubmit={submitAuth}><div className="auth-brand"><div><strong>CHAYTON</strong><small>See Further. Build Faster.</small></div></div><h1>{authMode === "login" ? "Hesabınıza giriş yapın" : "Hesabınızı oluşturun"}</h1><p>Projelerinize güvenli erişim için devam edin.</p>{!supabaseConfigured && <div className="auth-error">Supabase bağlantı ayarları eksik. Vercel ortam değişkenlerini ekleyin.</div>}<label>E-posta<input type="email" value={authEmail} onChange={(e)=>setAuthEmail(e.target.value)} required autoComplete="email"/></label><label>Şifre<input type="password" value={authPassword} onChange={(e)=>setAuthPassword(e.target.value)} required minLength={8} autoComplete={authMode === "login" ? "current-password" : "new-password"}/></label>{authError && <div className="auth-error" role="alert">{authError}</div>}<button className="auth-submit" disabled={authBusy || !supabaseConfigured}>{authBusy ? "İşleniyor…" : authMode === "login" ? "Giriş yap" : "Kayıt ol"}</button><button type="button" className="auth-switch" onClick={()=>{setAuthMode(authMode === "login" ? "signup" : "login");setAuthError("");}}>{authMode === "login" ? "Hesabınız yok mu? Kayıt olun" : "Zaten hesabınız var mı? Giriş yapın"}</button></form></div>;
 
   return (
-    <main className={"workspace " + (!previewOpen ? "preview-collapsed " : "")}>
-      <aside className={"sidebar " + (mobileNavOpen ? "sidebar-open" : "")}>
+    <main className={"workspace " + (!previewOpen ? "preview-collapsed " : "") + (sidebarCollapsed ? " sidebar-collapsed" : "")}>
+      <aside className={"sidebar " + (mobileNavOpen ? "sidebar-open" : "") + (sidebarCollapsed ? " sidebar-is-collapsed" : "")}>
         <div className="brand">
+          <button className="sidebar-toggle icon-btn" onClick={toggleSidebar} aria-label={sidebarCollapsed ? "Sol paneli genişlet" : "Sol paneli daralt"} title={sidebarCollapsed ? "Paneli genişlet" : "Paneli daralt"}>{sidebarCollapsed ? <PanelLeftOpen size={18}/> : <PanelLeftClose size={18}/>}</button>
           <div className="brand-name"><strong>CHAYTON</strong><span>See Further. Build Faster.</span></div>
           <button className="mobile-close icon-btn" onClick={() => setMobileNavOpen(false)} aria-label="Menüyü kapat"><X size={18}/></button>
         </div>
