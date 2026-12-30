@@ -71,7 +71,17 @@ function App() {
   const [wallet, setWallet] = useState<{balance:number;reserved:number}|null>(null);
   const [projects, setProjects] = useState<string[]>([]);
   const [activeProject, setActiveProject] = useState("");
+  const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
+  const projectDropdownRef = useRef<HTMLDivElement>(null);
   const [projectInput, setProjectInput] = useState("");
+  useEffect(() => {
+    if (!projectDropdownOpen) return;
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (event.target instanceof Node && !projectDropdownRef.current?.contains(event.target)) setProjectDropdownOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, [projectDropdownOpen]);
   const [showProjectInput, setShowProjectInput] = useState(false);
   const [openProjectMenu, setOpenProjectMenu] = useState<string | null>(null);
   const [projectSettingsFor, setProjectSettingsFor] = useState<string | null>(null);
@@ -631,10 +641,18 @@ function App() {
         </div> : <>
         <header className="work-header">
           <button className="mobile-menu icon-btn" onClick={() => setMobileNavOpen(true)} aria-label="Menüyü aç"><Menu/></button>
-          {activeProject && <div className="work-project">
+          {activeProject && <div className="work-project" ref={projectDropdownRef}>
             <span className="online-dot"/>
-            <span className="work-project-name"><Folder size={15}/>{activeProject}</span>
+            <button type="button" className={`work-project-toggle${projectDropdownOpen ? " is-open" : ""}`} aria-expanded={projectDropdownOpen} aria-haspopup="listbox" onClick={() => setProjectDropdownOpen((open) => !open)}>
+              <Folder size={15}/><span className="work-project-name">{activeProject}</span><ChevronDown size={14}/>
+            </button>
             <button className="work-project-more" aria-label="Açık proje ayarları" onClick={() => setProjectSettingsFor(activeProject)}><MoreHorizontal size={19}/></button>
+            {projectDropdownOpen && <div className="work-project-dropdown" role="listbox" aria-label="Projeler">
+              <div className="work-project-dropdown-title">Projeler</div>
+              {projects.map((project) => <button type="button" role="option" aria-selected={project === activeProject} className={`work-project-option${project === activeProject ? " selected" : ""}`} key={project} onClick={() => { setActiveProject(project); setProjectDropdownOpen(false); }}>
+                <Folder size={15}/><span>{project}</span>{project === activeProject && <Check size={15}/>}
+              </button>)}
+            </div>}
           </div>}
         </header>
 
