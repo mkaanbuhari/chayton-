@@ -409,3 +409,10 @@
 .thinking-control>svg:last-child{color:#8993a3;pointer-events:none;margin-left:-4px;}
 .thinking-plan-note{font-size:10px;color:#9aa2af;}
 @media(max-width:560px){.composer-options{align-items:flex-start;flex-direction:column;gap:5px;margin-left:5px}.thinking-plan-note{font-size:9px}}
+
+
+/* Keep thinking controls within the message input surface */
+.composer{flex-wrap:wrap;}
+.composer-options{order:10;flex:0 0 100%;box-sizing:border-box;margin:0 8px 2px;padding-top:5px;border-top:1px solid #f0f1f3;}
+.thinking-control{height:27px;border:0;background:#f7f8fa;padding:0 8px;}
+.thinking-plan-note{margin-left:auto;}
