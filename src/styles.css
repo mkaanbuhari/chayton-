@@ -385,3 +385,12 @@
 .project-section-heading{font-size:15px;font-weight:500;letter-spacing:0;color:#4a4f58;line-height:1.4}
 .project-item{font-size:15px;font-weight:500;line-height:1.4}
 .work-project,.work-project-name{font-size:15px;font-weight:500;letter-spacing:0;line-height:1.4}
+
+
+/* Anchor project settings beside the left project navigation instead of centering it */
+.project-settings-backdrop{background:transparent;display:block;padding:0;pointer-events:none}
+.project-settings-card{position:absolute;left:292px;top:42%;transform:translateY(-50%);pointer-events:auto;width:min(390px,calc(100vw - 312px));}
+@media(max-width:760px){
+  .project-settings-backdrop{background:#14213a55;display:grid;place-items:center;padding:20px;pointer-events:auto}
+  .project-settings-card{position:relative;left:auto;top:auto;transform:none;width:min(420px,100%);}
+}
