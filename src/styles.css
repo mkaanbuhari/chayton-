@@ -435,3 +435,11 @@
 .thinking-popover>input[type="range"]{display:block;width:100%;margin:15px 0 5px;accent-color:#4776c8;cursor:ew-resize;}
 .thinking-range-labels{display:flex;justify-content:space-between;color:#929baa;font-size:9px;}
 @media(max-width:560px){.thinking-popover{right:-42px;width:210px;}}
+
+/* Keep composer actions on one horizontal row and anchor permissions above the input */
+.composer{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;}
+.composer>textarea{flex:1;min-width:0;}
+.computer-permissions-anchor{position:relative;display:inline-flex;align-items:center;flex:0 0 auto;}
+.computer-permissions-panel{position:absolute;right:-8px;bottom:calc(100% + 12px);z-index:40;margin:0;width:min(520px,calc(100vw - 48px));}
+.thinking-picker{flex:0 0 auto;}
+@media(max-width:560px){.composer{gap:4px}.computer-permissions-panel{right:-50px;width:min(360px,calc(100vw - 32px));}}
