@@ -652,6 +652,20 @@ function App() {
               <button className={"computer-permission-trigger " + (computerPermissionsOpen ? "active" : "")} onClick={() => setComputerPermissionsOpen((open) => !open)} aria-label="Bilgisayar izinlerini yönet" aria-expanded={computerPermissionsOpen} title="Bilgisayar izinleri"><Monitor size={19}/></button>
               <button className="voice-btn" onClick={() => addNotice("Sesli giriş servisi henüz bağlı değil.")} aria-label="Sesli giriş"><Mic size={20}/></button>
               <button className="send-btn" onClick={sendMessage} disabled={!draft.trim()} aria-label="Mesajı gönder"><Send size={20}/></button>
+            <div className="composer-options">
+              <label className="thinking-control" title="Düşünme seviyesi tercihi">
+                <Sparkles size={14}/>
+                <span>Düşünme</span>
+                <select value={thinkingMode} onChange={(event) => setThinkingMode(event.target.value as typeof thinkingMode)} aria-label="Düşünme seviyesi">
+                  <option value="Otomatik">Otomatik</option>
+                  <option value="Hızlı">Hızlı</option>
+                  <option value="Dengeli">Dengeli</option>
+                  <option value="Derin düşünme">Derin düşünme · Üst paket</option>
+                </select>
+                <ChevronDown size={13}/>
+              </label>
+              <span className="thinking-plan-note">{subscription?.plan_code?.toUpperCase() ?? "FREE"} paket · Kullanım hakları paketine göre</span>
+            </div>
             </div>
             {computerPermissionsOpen && <section className="computer-permissions-panel" aria-label="Bilgisayar izinleri">
               <div className="computer-permissions-heading"><div><strong>Bilgisayar izinleri</strong><small>Bu oturum için izinleri seçin. Varsayılan olarak tümü kapalıdır.</small></div><button className="icon-btn" onClick={() => setComputerPermissionsOpen(false)} aria-label="İzin panelini kapat"><X size={16}/></button></div>
@@ -667,20 +681,6 @@ function App() {
               </div>
               <div className="computer-permissions-note"><ShieldCheck size={15}/> İzinler kapalıyken bu yetkiler verilmez. Gerçek bilgisayar erişimi, güvenli izin servisi bağlandığında etkinleşir.</div>
             </section>}
-            <div className="composer-options">
-              <label className="thinking-control" title="Düşünme seviyesi tercihi">
-                <Sparkles size={14}/>
-                <span>Düşünme</span>
-                <select value={thinkingMode} onChange={(event) => setThinkingMode(event.target.value as typeof thinkingMode)} aria-label="Düşünme seviyesi">
-                  <option value="Otomatik">Otomatik</option>
-                  <option value="Hızlı">Hızlı</option>
-                  <option value="Dengeli">Dengeli</option>
-                  <option value="Derin düşünme">Derin düşünme · Üst paket</option>
-                </select>
-                <ChevronDown size={13}/>
-              </label>
-              <span className="thinking-plan-note">{subscription?.plan_code?.toUpperCase() ?? "FREE"} paket · Kullanım hakları paketine göre</span>
-            </div>
             <div className="composer-hint">Enter ile gönder · Shift + Enter ile yeni satır</div>
             <div className="ai-disclaimer">Chayton bir yapay zekâdır ve hata yapabilir. Lütfen yanıtları tekrar kontrol edin.</div>
           </div>
