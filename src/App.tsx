@@ -454,6 +454,7 @@ function App() {
         </div>
         <nav className="primary-nav">
           <button className="nav-link nav-new-chat" onClick={() => { setActiveNav("Çalışma Alanı"); setWorkTab("Sohbet"); setActiveProject(""); setMessages([]); setFiles([]); setDraft(""); setProjectInput(""); setShowProjectInput(false); setMobileNavOpen(false); setComputerPermissionsOpen(false); setProjectSettingsFor(null); setOpenProjectMenu(null); setPreviewOpen(false); setMobileOutputOpen(false); }}><Plus/>Yeni sohbet</button>
+          <button className={"nav-link workbuddy-nav " + (activeNav === "WorkBuddy" ? "active" : "")} onClick={() => { setActiveNav("WorkBuddy"); setPreviewOpen(false); setMobileOutputOpen(false); setMobileNavOpen(false); }}><Sparkles/><span>WorkBuddy</span></button>
           <button className="nav-link" onClick={() => setLibraryOpen(!libraryOpen)}><Library/><span>Kütüphane</span>{libraryOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
           {libraryOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Kitaplık")}>Kitaplık</button><button onClick={() => setActiveNav("Dosyalar")}>Dosyalarım</button><button onClick={() => setActiveNav("Şablonlar")}>Şablonlar</button></div>}
           <button className={"nav-link " + (pluginsOpen ? "active" : "")} onClick={() => { setPluginsOpen((open) => !open); setPreviewOpen(false); setMobileOutputOpen(false); }}><Puzzle/><span>Eklentiler</span>{pluginsOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
@@ -572,6 +573,9 @@ function App() {
               {icon:"⚖️",name:"Hukuk ve Danışmanlık",desc:"Dosya, sözleşme ve danışmanlık iş takibi."}
             ].map((sector) => <article className="sector-card" key={sector.name}><div className="sector-card-icon">{sector.icon}</div><h2>{sector.name}</h2><p>{sector.desc}</p><span className="sector-coming-soon">Eklentiler hazırlanıyor</span></article>)}
           </div>
+        </div> : activeNav === "WorkBuddy" ? <div className="settings-view workbuddy-view">
+          <div className="settings-heading"><span className="settings-eyebrow">CHAYTON WORKBUDDY</span><h1>WorkBuddy</h1><p>Kişisel çalışma yardımcınız. Raporlama, öneriler ve izin verdiğiniz görevlerde destek.</p></div>
+          <div className="workbuddy-placeholder"><Sparkles size={28}/><strong>WorkBuddy yakında</strong><p>WorkBuddy bağlantısı ve yetkilendirmeleri sonraki aşamada yapılandırılacak.</p></div>
         </div> : activeNav === "Ayarlar" ? <div className="settings-view">
           <div className="settings-heading"><span className="settings-eyebrow">HESAP YÖNETİMİ</span><h1>Ayarlar</h1><p>Planınızı, kredi kullanımınızı ve hesap tercihlerinizi yönetin.</p></div>
           <section className="settings-section">
