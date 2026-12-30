@@ -646,13 +646,7 @@ function App() {
             <button type="button" className={`work-project-toggle${projectDropdownOpen ? " is-open" : ""}`} aria-expanded={projectDropdownOpen} aria-haspopup="listbox" onClick={() => setProjectDropdownOpen((open) => !open)}>
               <Folder size={15}/><span className="work-project-name">{activeProject}</span><ChevronDown size={14}/>
             </button>
-            {projectDropdownOpen && <div className="work-project-dropdown" aria-label="Proje menüsü">
-              <div className="work-project-dropdown-title">Projeler</div>
-              <div className="work-project-options" role="listbox" aria-label="Projeler">
-                {projects.map((project) => <button type="button" role="option" aria-selected={project === activeProject} className={`work-project-option${project === activeProject ? " selected" : ""}`} key={project} onClick={() => { setActiveProject(project); }}>
-                  <Folder size={15}/><span>{project}</span>{project === activeProject && <Check size={15}/>}
-                </button>)}
-              </div>
+            {projectDropdownOpen && <div className="work-project-dropdown" aria-label="Proje ayarları">
               <div className="work-project-settings-card">
                 <div className="work-project-settings-heading"><strong>Proje ayarları</strong><span>Seçili proje</span></div>
                 <button onClick={() => { setProjectDropdownOpen(false); togglePinProject(activeProject); }}>{pinnedProjects.includes(activeProject) ? "Sabitlemeyi kaldır" : "Projeyi sabitle"}</button>
