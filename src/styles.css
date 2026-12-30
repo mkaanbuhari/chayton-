@@ -394,3 +394,8 @@
   .project-settings-backdrop{background:#14213a55;display:grid;place-items:center;padding:20px;pointer-events:auto}
   .project-settings-card{position:relative;left:auto;top:auto;transform:none;width:min(420px,100%);}
 }
+
+
+/* Plugin catalog pages use the full workspace width; do not leave a preview-like empty strip */
+.sector-view{width:100%;max-width:none;margin:0;padding:44px clamp(24px,3vw,48px);}
+.integrations-view{width:100%;max-width:none;margin:0;padding:38px clamp(24px,3vw,48px);}
