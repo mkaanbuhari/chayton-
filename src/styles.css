@@ -379,3 +379,8 @@
 @media(max-width:1350px){.workspace.sidebar-collapsed{grid-template-columns:72px minmax(390px,1fr) minmax(350px,37%)}.workspace.sidebar-collapsed.preview-collapsed{grid-template-columns:72px minmax(420px,1fr)}}
 @media(max-width:1080px){.workspace.sidebar-collapsed{grid-template-columns:72px minmax(360px,1fr)}.workspace.sidebar-collapsed .output-panel{display:none}}
 @media(max-width:760px){.workspace,.workspace.preview-collapsed,.workspace.sidebar-collapsed,.workspace.sidebar-collapsed.preview-collapsed{display:block;grid-template-columns:none}.sidebar-toggle{display:none}.sidebar-is-collapsed{width:min(290px,86vw);padding:18px 12px 12px}.sidebar-is-collapsed .brand{justify-content:space-between;padding:0 8px}.sidebar-is-collapsed .brand-name,.sidebar-is-collapsed .nav-link>span,.sidebar-is-collapsed .nav-chevron,.sidebar-is-collapsed .sub-nav,.sidebar-is-collapsed .project-section-heading,.sidebar-is-collapsed .project-item>span,.sidebar-is-collapsed .project-more-btn,.sidebar-is-collapsed .profile-meta{display:initial!important}.sidebar-is-collapsed .nav-link{width:auto;justify-content:flex-start;padding:0 11px;margin:0;font-size:14px;gap:12px}.sidebar-is-collapsed .project-row,.sidebar-is-collapsed .project-item{width:auto;justify-content:flex-start;padding:0 8px;font-size:12px}.sidebar-is-collapsed .sidebar-bottom{display:block}.sidebar-is-collapsed .profile-card{width:auto;justify-content:flex-start;padding:5px 7px}}
+
+
+/* Consistent typography for recent-project heading and active project label */
+.project-section-heading{font-size:12px;font-weight:600;letter-spacing:0;color:#777;line-height:1.4}
+.work-project,.work-project-name{font-size:12px;font-weight:600;letter-spacing:0;line-height:1.4}
