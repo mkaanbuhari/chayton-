@@ -598,11 +598,11 @@ function App() {
         </div> : <>
         <header className="work-header">
           <button className="mobile-menu icon-btn" onClick={() => setMobileNavOpen(true)} aria-label="Menüyü aç"><Menu/></button>
-          <div className="work-project">
+          {activeProject && <div className="work-project">
             <span className="online-dot"/>
-            <span className="work-project-name"><Folder size={15}/>{activeProject || "Proje seçilmedi"}</span>
-            <button className="work-project-more" aria-label="Açık proje ayarları" disabled={!activeProject} onClick={() => { if (activeProject) setProjectSettingsFor(activeProject); }}><MoreHorizontal size={19}/></button>
-          </div>
+            <span className="work-project-name"><Folder size={15}/>{activeProject}</span>
+            <button className="work-project-more" aria-label="Açık proje ayarları" onClick={() => setProjectSettingsFor(activeProject)}><MoreHorizontal size={19}/></button>
+          </div>}
         </header>
 
         {workTab === "Sohbet" && <>
