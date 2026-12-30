@@ -246,7 +246,7 @@ function App() {
     if (error) { addNotice("Mesaj kaydedilemedi: " + error.message); return; }
     setMessages((old) => [...old, { id: data.id, role: "user", text: value, time: new Date(data.created_at).toLocaleTimeString("tr-TR", {hour:"2-digit",minute:"2-digit"}) }]);
     setDraft("");
-    addNotice("Sohbet otomatik oluşturuldu ve mesajınız kaydedildi.");
+    // Mesaj başarıyla kaydedildi; kullanıcıya gereksiz otomatik oluşturma bildirimi gösterme.
   };
   const projectLink = (name: string) => {
     const url = new URL(window.location.href);
