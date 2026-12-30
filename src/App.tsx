@@ -134,7 +134,7 @@ function App() {
       setProjectIds(Object.fromEntries(rows.map((row) => [row.name, row.id])));
       setPinnedProjects(rows.filter((row) => row.pinned_at).map((row) => row.name));
       const requestedProject = new URLSearchParams(window.location.search).get("project");
-      setActiveProject((current) => activeRows.some((row) => row.name === current) ? current : activeRows.find((row) => row.name === requestedProject)?.name ?? activeRows[0]?.name ?? "");
+      setActiveProject((current) => activeRows.some((row) => row.name === current) ? current : activeRows.find((row) => row.name === requestedProject)?.name ?? "");
       setSubscription(subscriptionResult.data ?? null);
       setWallet(walletResult.data ?? null);
       await supabase!.from("user_profiles").upsert({ user_id: authUser.id, display_name: authUser.email?.split("@")[0] ?? "Kullanıcı", locale: "tr", timezone: "Europe/Istanbul" }, { onConflict: "user_id", ignoreDuplicates: true });
