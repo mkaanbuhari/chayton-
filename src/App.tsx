@@ -25,6 +25,17 @@ function App() {
   const [draft, setDraft] = useState("");
   const [thinkingMode, setThinkingMode] = useState<"Otomatik" | "Hızlı" | "Dengeli" | "Derin düşünme">("Otomatik");
   const [thinkingControlOpen, setThinkingControlOpen] = useState(false);
+  const thinkingPickerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!thinkingControlOpen) return;
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (event.target instanceof Node && !thinkingPickerRef.current?.contains(event.target)) {
+        setThinkingControlOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, [thinkingControlOpen]);
   const [computerPermissionsOpen, setComputerPermissionsOpen] = useState(false);
   const [computerPermissions, setComputerPermissions] = useState({
     readFiles: false,
@@ -651,7 +662,7 @@ function App() {
               <input ref={fileInput} type="file" multiple hidden onChange={(e) => {handleFiles(e.target.files); e.currentTarget.value="";}}/>
               <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={1} placeholder="CHAYTON’a ne yapmak istediğinizi anlatın..." onKeyDown={(e) => {if(e.key==="Enter" && !e.shiftKey && !e.nativeEvent.isComposing){e.preventDefault();sendMessage();}}}/>
               <button className={"computer-permission-trigger " + (computerPermissionsOpen ? "active" : "")} onClick={() => setComputerPermissionsOpen((open) => !open)} aria-label="Bilgisayar izinlerini yönet" aria-expanded={computerPermissionsOpen} title="Bilgisayar izinleri"><Monitor size={19}/></button>
-              <div className="thinking-picker">
+              <div className="thinking-picker" ref={thinkingPickerRef}>
                 <button className={"thinking-icon-btn " + (thinkingControlOpen ? "active" : "")} onClick={() => setThinkingControlOpen((open) => !open)} aria-label="Düşünme seviyesini aç" aria-expanded={thinkingControlOpen} title="Düşünme seviyesi"><Brain size={19}/></button>
                 {thinkingControlOpen && <div className="thinking-popover">
                   <div className="thinking-popover-title"><Brain size={15}/> Düşünme seviyesi <strong>{thinkingMode}</strong></div>
