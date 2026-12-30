@@ -37,6 +37,17 @@ function App() {
     return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
   }, [thinkingControlOpen]);
   const [computerPermissionsOpen, setComputerPermissionsOpen] = useState(false);
+  const computerPermissionsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!computerPermissionsOpen) return;
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (event.target instanceof Node && !computerPermissionsRef.current?.contains(event.target)) {
+        setComputerPermissionsOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, [computerPermissionsOpen]);
   const [computerPermissions, setComputerPermissions] = useState({
     readFiles: false,
     editFiles: false,
@@ -661,6 +672,7 @@ function App() {
               <button className="attach-btn" onClick={() => fileInput.current?.click()} aria-label="Dosya ekle"><Plus size={22}/></button>
               <input ref={fileInput} type="file" multiple hidden onChange={(e) => {handleFiles(e.target.files); e.currentTarget.value="";}}/>
               <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={1} placeholder="CHAYTON’a ne yapmak istediğinizi anlatın..." onKeyDown={(e) => {if(e.key==="Enter" && !e.shiftKey && !e.nativeEvent.isComposing){e.preventDefault();sendMessage();}}}/>
+              <div className="computer-permissions-anchor" ref={computerPermissionsRef}>
               <button className={"computer-permission-trigger " + (computerPermissionsOpen ? "active" : "")} onClick={() => setComputerPermissionsOpen((open) => !open)} aria-label="Bilgisayar izinlerini yönet" aria-expanded={computerPermissionsOpen} title="Bilgisayar izinleri"><Monitor size={19}/></button>
               <div className="thinking-picker" ref={thinkingPickerRef}>
                 <button className={"thinking-icon-btn " + (thinkingControlOpen ? "active" : "")} onClick={() => setThinkingControlOpen((open) => !open)} aria-label="Düşünme seviyesini aç" aria-expanded={thinkingControlOpen} title="Düşünme seviyesi"><Brain size={19}/></button>
@@ -687,6 +699,7 @@ function App() {
               </div>
               <div className="computer-permissions-note"><ShieldCheck size={15}/> İzinler kapalıyken bu yetkiler verilmez. Gerçek bilgisayar erişimi, güvenli izin servisi bağlandığında etkinleşir.</div>
             </section>}
+              </div>
             <div className="composer-hint">Enter ile gönder · Shift + Enter ile yeni satır</div>
             <div className="ai-disclaimer">Chayton bir yapay zekâdır ve hata yapabilir. Lütfen yanıtları tekrar kontrol edin.</div>
           </div>
