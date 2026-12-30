@@ -19,6 +19,7 @@ type OutputTab = "Önizleme" | "Kod" | "Dosyalar" | "Terminal";
 
 function App() {
   const [activeNav, setActiveNav] = useState("Çalışma Alanı");
+  const [pluginsOpen, setPluginsOpen] = useState(false);
   const [workTab, setWorkTab] = useState<WorkTab>("Sohbet");
   const [outputTab, setOutputTab] = useState<OutputTab>("Önizleme");
   const [draft, setDraft] = useState("");
@@ -455,8 +456,8 @@ function App() {
           <button className="nav-link nav-new-chat" onClick={() => { setActiveNav("Çalışma Alanı"); setWorkTab("Sohbet"); setActiveProject(""); setMessages([]); setFiles([]); setDraft(""); setProjectInput(""); setShowProjectInput(false); setMobileNavOpen(false); setComputerPermissionsOpen(false); setProjectSettingsFor(null); setOpenProjectMenu(null); setPreviewOpen(false); setMobileOutputOpen(false); }}><Plus/>Yeni sohbet</button>
           <button className="nav-link" onClick={() => setLibraryOpen(!libraryOpen)}><Library/><span>Kütüphane</span>{libraryOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
           {libraryOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Kitaplık")}>Kitaplık</button><button onClick={() => setActiveNav("Dosyalar")}>Dosyalarım</button><button onClick={() => setActiveNav("Şablonlar")}>Şablonlar</button></div>}
-          <button className={"nav-link " + (activeNav === "Eklentiler" || activeNav === "Sektörel Eklentiler" ? "active" : "")} onClick={() => setActiveNav(activeNav === "Eklentiler" || activeNav === "Sektörel Eklentiler" ? "Çalışma Alanı" : "Eklentiler")}><Puzzle/><span>Eklentiler</span>{activeNav === "Eklentiler" || activeNav === "Sektörel Eklentiler" ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
-          {(activeNav === "Eklentiler" || activeNav === "Sektörel Eklentiler") && <div className="sub-nav"><button className={activeNav === "Eklentiler" ? "active" : ""} onClick={() => setActiveNav("Eklentiler")}>Geliştirme ve bulut</button><button className={activeNav === "Sektörel Eklentiler" ? "active" : ""} onClick={() => setActiveNav("Sektörel Eklentiler")}>Sektörel eklentiler</button></div>}
+          <button className={"nav-link " + (pluginsOpen ? "active" : "")} onClick={() => setPluginsOpen((open) => !open)}><Puzzle/><span>Eklentiler</span>{pluginsOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
+          {pluginsOpen && <div className="sub-nav"><button className={activeNav === "Eklentiler" ? "active" : ""} onClick={() => setActiveNav("Eklentiler")}>Geliştirme ve bulut</button><button className={activeNav === "Sektörel Eklentiler" ? "active" : ""} onClick={() => setActiveNav("Sektörel Eklentiler")}>Sektörel eklentiler</button></div>}
           <button className={"nav-link " + (activeNav === "Daha fazla" ? "active" : "")} onClick={() => setToolsOpen(!toolsOpen)}><MoreHorizontal/>Daha fazla{toolsOpen ? <ChevronDown className="nav-chevron"/> : <ChevronRight className="nav-chevron"/>}</button>
           {toolsOpen && <div className="sub-nav"><button onClick={() => setActiveNav("Yetenekler")}>Yetenekler</button><button onClick={() => setActiveNav("Görsel araçları")}>Görsel araçları</button><button onClick={() => setActiveNav("Geliştirici araçları")}>Geliştirici araçları</button></div>}
         </nav>
