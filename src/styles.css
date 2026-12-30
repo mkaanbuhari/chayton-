@@ -405,7 +405,7 @@
 
 
 /* Anchor project settings beside the left project navigation instead of centering it */
-.project-settings-backdrop{background:transparent;display:block;padding:0;pointer-events:none}
+.project-settings-backdrop{background:transparent;display:block;padding:0;pointer-events:auto}
 .project-settings-card{position:absolute;left:292px;top:42%;transform:translateY(-50%);pointer-events:auto;width:min(390px,calc(100vw - 312px));}
 @media(max-width:760px){
   .project-settings-backdrop{background:#14213a55;display:grid;place-items:center;padding:20px;pointer-events:auto}
