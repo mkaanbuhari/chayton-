@@ -416,3 +416,10 @@
 .composer-options{order:10;flex:0 0 100%;box-sizing:border-box;margin:0 8px 2px;padding-top:5px;border-top:1px solid #f0f1f3;}
 .thinking-control{height:27px;border:0;background:#f7f8fa;padding:0 8px;}
 .thinking-plan-note{margin-left:auto;}
+
+/* Horizontal thinking slider sits directly beside the computer-permissions control */
+.thinking-inline{height:34px;display:inline-flex;align-items:center;gap:7px;padding:0 7px;border-radius:9px;background:#f6f8fb;color:#52627a;flex:0 1 190px;min-width:130px;}
+.thinking-inline>svg{color:#4776c8;flex:0 0 auto;}
+.thinking-inline input[type="range"]{width:78px;min-width:48px;accent-color:#4776c8;cursor:ew-resize;}
+.thinking-inline span{font-size:10px;font-weight:600;white-space:nowrap;color:#53627a;}
+@media(max-width:760px){.thinking-inline{flex:0 1 150px;min-width:112px;gap:4px;padding:0 5px}.thinking-inline input[type="range"]{width:52px}}
