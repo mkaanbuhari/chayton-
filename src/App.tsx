@@ -23,6 +23,7 @@ function App() {
   const [workTab, setWorkTab] = useState<WorkTab>("Sohbet");
   const [outputTab, setOutputTab] = useState<OutputTab>("Önizleme");
   const [draft, setDraft] = useState("");
+  const [thinkingMode, setThinkingMode] = useState<"Otomatik" | "Hızlı" | "Dengeli" | "Derin düşünme">("Otomatik");
   const [computerPermissionsOpen, setComputerPermissionsOpen] = useState(false);
   const [computerPermissions, setComputerPermissions] = useState({
     readFiles: false,
@@ -666,6 +667,20 @@ function App() {
               </div>
               <div className="computer-permissions-note"><ShieldCheck size={15}/> İzinler kapalıyken bu yetkiler verilmez. Gerçek bilgisayar erişimi, güvenli izin servisi bağlandığında etkinleşir.</div>
             </section>}
+            <div className="composer-options">
+              <label className="thinking-control" title="Düşünme seviyesi tercihi">
+                <Sparkles size={14}/>
+                <span>Düşünme</span>
+                <select value={thinkingMode} onChange={(event) => setThinkingMode(event.target.value as typeof thinkingMode)} aria-label="Düşünme seviyesi">
+                  <option value="Otomatik">Otomatik</option>
+                  <option value="Hızlı">Hızlı</option>
+                  <option value="Dengeli">Dengeli</option>
+                  <option value="Derin düşünme">Derin düşünme · Üst paket</option>
+                </select>
+                <ChevronDown size={13}/>
+              </label>
+              <span className="thinking-plan-note">{subscription?.plan_code?.toUpperCase() ?? "FREE"} paket · Kullanım hakları paketine göre</span>
+            </div>
             <div className="composer-hint">Enter ile gönder · Shift + Enter ile yeni satır</div>
             <div className="ai-disclaimer">Chayton bir yapay zekâdır ve hata yapabilir. Lütfen yanıtları tekrar kontrol edin.</div>
           </div>
