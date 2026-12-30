@@ -1,0 +1,23 @@
+name: CHAYTON CI
+on:
+  push:
+    branches:
+      - main
+      - feature/real-workspace-integration
+  pull_request:
+    branches:
+      - main
+jobs:
+  build-and-typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: TypeScript and production build
+        run: npm run build
